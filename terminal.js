@@ -435,42 +435,52 @@ function renderPlainNews() {
     }
 }
 
-// Everything from this paragraph on is the extended bio, collapsed by default.
+// The about text is split at these paragraph openings. Research interest and the
+// extended bio are both collapsed by default.
+const PV_RESEARCH_SPLIT = 'My research focuses on';
 const PV_BIO_SPLIT = 'I earned my M.S.E.';
+
+function pvAboutFold(id, label, blocks) {
+    if (!blocks.length) return '';
+    return `<div><button class="pv-cv-toggle" id="pv-${id}-toggle" data-label="${label}" aria-expanded="false" aria-controls="pv-${id}-full">${label} ↓</button></div>`
+        + `<div class="pv-bio-full" id="pv-${id}-full" hidden>${blocks.map(pvRenderAboutBlock).join('')}</div>`;
+}
 
 function renderPlainAbout() {
     const host = document.getElementById('pv-about-body');
     if (!host || !content.me || !content.me.content) return;
 
     const paragraphs = pvExtractIntroParagraphs(content.me.content);
-    const splitAt = paragraphs.findIndex(p => p.trim().startsWith(PV_BIO_SPLIT));
-    const head = splitAt === -1 ? paragraphs : paragraphs.slice(0, splitAt);
-    const rest = splitAt === -1 ? [] : paragraphs.slice(splitAt);
+    const indexOf = (opening, fallback) => {
+        const i = paragraphs.findIndex(p => p.trim().startsWith(opening));
+        return i === -1 ? fallback : i;
+    };
+    const bioAt = indexOf(PV_BIO_SPLIT, paragraphs.length);
+    const researchAt = Math.min(indexOf(PV_RESEARCH_SPLIT, bioAt), bioAt);
 
-    let html = head.map(pvRenderAboutBlock).join('');
-    if (rest.length) {
-        html += `<button class="pv-cv-toggle" id="pv-bio-toggle" aria-expanded="false" aria-controls="pv-bio-full">bio ↓</button>`;
-        html += `<div class="pv-bio-full" id="pv-bio-full" hidden>${rest.map(pvRenderAboutBlock).join('')}</div>`;
-    }
-    host.innerHTML = html;
+    host.innerHTML = paragraphs.slice(0, researchAt).map(pvRenderAboutBlock).join('')
+        + pvAboutFold('research', 'research interest', paragraphs.slice(researchAt, bioAt))
+        + pvAboutFold('bio', 'bio', paragraphs.slice(bioAt));
 
-    const btn = document.getElementById('pv-bio-toggle');
-    if (btn) btn.addEventListener('click', () => togglePlainBio());
+    ['research', 'bio'].forEach(id => {
+        const btn = document.getElementById(`pv-${id}-toggle`);
+        if (btn) btn.addEventListener('click', () => togglePlainFold(id));
+    });
 }
 
-// Show or hide the extended bio. Returns the resulting state.
-function togglePlainBio(force) {
-    const btn = document.getElementById('pv-bio-toggle');
-    const full = document.getElementById('pv-bio-full');
+// Show or hide a collapsed part of the about text. Returns the resulting state.
+function togglePlainFold(id, force) {
+    const btn = document.getElementById(`pv-${id}-toggle`);
+    const full = document.getElementById(`pv-${id}-full`);
     if (!btn || !full) return false;
 
     const expanded = btn.getAttribute('aria-expanded') === 'true';
     const next = typeof force === 'boolean' ? force : !expanded;
     btn.setAttribute('aria-expanded', String(next));
-    btn.textContent = next ? 'bio ↑' : 'bio ↓';
+    btn.textContent = `${btn.dataset.label} ${next ? '↑' : '↓'}`;
     full.hidden = !next;
 
-    const link = document.getElementById('pv-bio-link');
+    const link = document.getElementById(`pv-${id}-link`);
     if (link) link.classList.toggle('open', next);
     return next;
 }
@@ -708,7 +718,7 @@ async function init() {
     if (bioLink) {
         bioLink.addEventListener('click', event => {
             event.preventDefault();
-            const opened = togglePlainBio();
+            const opened = togglePlainFold('bio');
             if (opened) {
                 const full = document.getElementById('pv-bio-full');
                 if (full) full.scrollIntoView({ behavior: 'smooth', block: 'center' });
