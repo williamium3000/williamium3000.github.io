@@ -713,19 +713,21 @@ async function init() {
     const lifeLink = document.querySelector('.pv-nav[href="#pv-life"]');
     if (lifeLink) lifeLink.addEventListener('click', () => togglePlainLife(true));
 
-    // Sidebar "bio" entry opens and closes the extended bio.
-    const bioLink = document.getElementById('pv-bio-link');
-    if (bioLink) {
-        bioLink.addEventListener('click', event => {
+    // Sidebar "research" and "bio" entries open and close their text.
+    ['research', 'bio'].forEach(id => {
+        const link = document.getElementById(`pv-${id}-link`);
+        if (!link) return;
+        link.addEventListener('click', event => {
             event.preventDefault();
-            const opened = togglePlainFold('bio');
-            if (opened) {
-                const full = document.getElementById('pv-bio-full');
-                if (full) full.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            if (!togglePlainFold(id)) return;
+            // Center the text, or start from its toggle when it is taller than the window.
+            const full = document.getElementById(`pv-${id}-full`);
+            const tall = full.offsetHeight > window.innerHeight;
+            const target = tall ? document.getElementById(`pv-${id}-toggle`) : full;
+            target.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
         });
-    }
-    
+    });
+
     // Keep terminal input focused when in terminal view
     document.addEventListener('click', () => {
         if (currentView !== 'terminal') return;
