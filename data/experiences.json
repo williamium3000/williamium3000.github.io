@@ -24,6 +24,12 @@
       "description": "GPA 3.73 / 4.0. Outstanding Thesis Award; 2018-19 Scholarship.",
       "link": "https://www.scut.edu.cn/en/"
     },
+    "position00.txt": {
+      "title": "Research Scientist Intern",
+      "organization": "Waymo AI Foundation",
+      "duration": "Jun 2026 - Oct 2026",
+      "description": "Vision language model pretraining and generalization; distillation for efficient mixture-of-experts (MoE)."
+    },
     "position0a.txt": {
       "title": "Research Intern",
       "organization": "ByteDance",
