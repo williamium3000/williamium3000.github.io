@@ -19,8 +19,17 @@ A surface of loss over model size and compute. The line along the valley is the 
 
 ::: post
 site: x
-image: thumb-scaling.svg
-A sample X post. It stays beside the article while people read. || X 帖子的示例，读者往下看时会一直留在旁边。
+date: Dec 31, 2026
+video: scaling
+New post: a law for sizing image models
+
+How big should the model be when the budget is fixed?
+
+This is a sample. Blank lines, a video and the link at the bottom right all come from the Markdown file. || 新文章：图像模型该做多大
+
+预算固定时，模型做多大最合适？
+
+这是一条示例。分段、视频和右下角的链接都来自 Markdown 文件。
 :::
 
 ::: post

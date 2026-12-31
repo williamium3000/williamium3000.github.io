@@ -20,11 +20,17 @@ draft: true
 
 <!-- 帖子卡片，显示在右栏目录下面。现在没有帖子，所以整段注释掉，页面上什么都不显示。
      有帖子时，把需要的那一块移到注释外面，填上链接和文字。可以放多块，按顺序显示。
-     可选的行：title、image（放在 blog/assets/ 里）、likes、date、handle。其他平台只写 url 也可以。
+     右下角的链接就是 url，点卡片任何地方都会打开它。正文里空一行就是分段。
+     可选的行：title、image、video（图和视频都放在 blog/assets/ 里）、likes、date、handle。
+     其他平台只写 url 也可以。
 
 ::: post
 site: x
 url: https://x.com/Williamiumli/status/帖子编号
+date: Jan 1, 2027
+likes: 点赞数
+video: 文件名.mp4
+image: 封面图.jpg
 English text || 中文内容
 :::
 

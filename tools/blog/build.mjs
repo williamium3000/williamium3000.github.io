@@ -24,21 +24,26 @@ function parse(file) {
 const SITE = 'https://williamium3000.github.io', AUTHOR = 'William Yijiang Li';
 // "English || 中文" gives both languages wherever text is shown.
 const both = (s, f = esc) => { const [en, zh] = String(s).split('||').map(x => f(x.trim())); return zh ? `<span class="lang" lang="en">${en}</span><span class="lang" lang="zh">${zh}</span>` : en; };
-const KEYS = 'site|name|handle|image|likes|title|sub|source|x|y|url|kicker|goal|date';
+const KEYS = 'site|name|handle|video|image|likes|title|sub|source|x|y|url|kicker|goal|date';
 function fields(body) { const o = {}, rest = []; for (const l of body.split('\n')) { const m = l.match(new RegExp(`^(${KEYS}): (.*)$`)); m && !rest.join('').trim() ? o[m[1]] = m[2] : rest.push(l); } o.text = rest.join('\n').trim(); return o; }
 
 // Where a post card comes from. "site:" picks one of these; without it the link decides. Any other site shows its own name.
 const SITES = {
-  x: { host: /(^|\.)(x|twitter)\.com$/, name: 'X', mark: '𝕏', handle: '@Williamiumli' },
-  xhs: { host: /(^|\.)(xiaohongshu\.com|xhslink\.com)$/, name: 'Xiaohongshu || 小红书', mark: '小红书' },
-  zhihu: { host: /(^|\.)zhihu\.com$/, name: 'Zhihu || 知乎', mark: '知乎' }
+  x: { host: /(^|\.)(x|twitter)\.com$/, name: 'X', home: 'https://x.com/Williamiumli', mark: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.2H4.3z"/></svg>', handle: '@Williamiumli' },
+  xhs: { host: /(^|\.)(xiaohongshu\.com|xhslink\.com)$/, name: 'Xiaohongshu || 小红书', home: 'https://www.xiaohongshu.com/', mark: '小红书' },
+  zhihu: { host: /(^|\.)zhihu\.com$/, name: 'Zhihu || 知乎', home: 'https://www.zhihu.com/', mark: '知乎' }
 };
 function card(o, post, base, inl) {
   if (!o.url && post.draft !== 'true') throw new Error(`${post.slug}: a post card needs "url:"`);
   const host = o.url ? new URL(o.url).hostname : '', key = o.site || Object.keys(SITES).find(k => SITES[k].host.test(host)) || host.replace(/^www\./, '');
-  const s = SITES[key] || { name: key, mark: key }, [en, zh = en] = s.name.split('||').map(x => x.trim()), small = [o.handle || s.handle, o.date].filter(Boolean).map(esc).join(' · ');
-  const pic = !o.image ? '' : `<div class="pic">${o.image.endsWith('.svg') ? fs.readFileSync(path.join(root, 'blog/assets', o.image), 'utf8') : `<img src="${base}assets/${esc(o.image)}" alt="" loading="lazy">`}</div>`;
-  return `<div class="bl-x"><div class="who"><img src="${base}${base ? '../images' : 'assets'}/profile.png" alt="" width="36" height="36"><div><b>${esc(o.name || AUTHOR)}</b>${small ? `<small>${small}</small>` : ''}</div><span class="${SITES[key] ? key : 'other'}${key === 'x' ? '' : ' word'}" aria-hidden="true">${esc(s.mark)}</span></div>${o.title ? `<b class="pt">${both(o.title)}</b>` : ''}<p>${inl(o.text)}</p>${pic}<div class="foot"><span>${o.likes ? '♥ ' + esc(o.likes) : o.url ? '' : both('Sample card || 示例卡片')}</span>${o.url ? `<a href="${esc(o.url)}">${both(`View on ${en} || 在${/^[A-Za-z]/.test(zh) ? ' ' + zh + ' ' : zh}查看`)} ↗</a>` : `<span>${both(s.name)}</span>`}</div></div>`;
+  const s = SITES[key] || { name: key, mark: esc(key) }, [en, zh = en] = s.name.split('||').map(x => x.trim()), small = [o.handle || s.handle, o.date].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(' · ');
+  const text = both(o.text, x => x.split(/\n\s*\n/).map(q => `<span class="para">${inl(q).replace(/\n/g, '<br>')}</span>`).join(''));
+  // "video:" takes name.mp4, or a bare name that has a light and a dark version. "image:" is then its first frame.
+  const themed = o.video && !o.video.endsWith('.mp4');
+  const pic = o.video ? `<video ${themed ? `class="bl-video still" data-base="${base}assets/${esc(o.video)}"` : `src="${base}assets/${esc(o.video)}"${o.image ? ` poster="${base}assets/${esc(o.image)}"` : ''}`} controls muted playsinline preload="metadata"></video>`
+    : !o.image ? '' : o.image.endsWith('.svg') ? fs.readFileSync(path.join(root, 'blog/assets', o.image), 'utf8') : `<img src="${base}assets/${esc(o.image)}" alt="" loading="lazy">`;
+  // The link at the bottom right covers the whole card, so a click anywhere opens the post.
+  return `<div class="bl-x"><div class="who"><img src="${base}${base ? '../images' : 'assets'}/profile.png" alt="" width="40" height="40"><div><b>${esc(o.name || AUTHOR)}</b>${small ? `<small>${small}</small>` : ''}</div><span class="${SITES[key] ? key : 'other'}${key === 'x' ? '' : ' word'}" aria-hidden="true">${s.mark}</span></div>${o.title ? `<b class="pt">${both(o.title)}</b>` : ''}<p>${text}</p>${pic ? `<div class="pic">${pic}</div>` : ''}<div class="foot"><span class="like">${o.likes ? '♥ ' + esc(o.likes) : o.url ? '' : both('Sample || 示例')}</span><a href="${esc(o.url || s.home || '#')}" target="_blank" rel="noopener">${both(`View on ${en} || 在${/^[A-Za-z]/.test(zh) ? ' ' + zh + ' ' : zh}查看`)} ↗</a></div></div>`;
 }
 
 function render(post, base) {
@@ -57,7 +62,7 @@ function render(post, base) {
   const cite = h => h.replace(/\[@([\w-]+)\]/g, (m, k) => { const n = order.indexOf(k) + 1; if (!n) throw new Error(`${post.slug}: no reference "${k}"`); return `<span class="bl-cite"><a href="#${post.slug}-ref-${n}">[${n}]</a><span class="bl-tip" role="note">${refs[k]}</span></span>`; });
   const inl = s => both(s, x => cite(md.renderInline(x)));
   const frame = (o, inner, attr) => `<figure ${attr}>${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}${inner}${o.source ? `<div class="bl-src">${both('Source: || 来源：')} ${both(o.source)}</div>` : ''}<figcaption><b>${both(`Figure ${++fig}. || 图 ${fig}。`)}</b> ${inl(o.text)}</figcaption></figure>`;
-  let html = '', side = '', tail = '', langs = false;
+  let html = '', side = '', cards = 0, tail = '', langs = false;
   for (let i = 0; i < blocks.length; i += 4) {
     lang = ''; html += cite(md.render(blocks[i]));
     const [kind, name, body] = blocks.slice(i + 1, i + 4); if (!kind) continue;
@@ -68,14 +73,14 @@ function render(post, base) {
     else if (kind === 'chart') { const [head, csv] = body.split(/^---$/m), f = fields(head); html += frame(f, `<div class="bl-stage"></div><script type="application/json">${JSON.stringify({ x: f.x, y: f.y, rows: csv.trim().split('\n').map(r => r.split(',')) }).replace(/</g, '\\u003c')}</script>`, `class="bl-widget" data-widget="${name}"`); }
     else if (kind === 'trace') html += `<div class="bl-trace">${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}<div class="bl-tr">${o.goal ? `<p class="goal">${both(o.goal)}</p>` : ''}${o.text.split('\n').map(l => l[0] === '>' ? `<p class="call">${both(l.slice(1).trim())}</p>` : l[0] === '!' ? `<p class="fail">${both(l.slice(1).trim())}</p>` : `<p class="out">${both(l)}</p>`).join('')}</div></div>`;
     else if (kind === 'card') html += `<a class="bl-card" href="${esc(o.url)}"><small>${both(o.kicker || '')}</small><b>${both(o.title)}</b><span>${both(o.text)}</span></a>`;
-    else if (kind === 'post') side += card(o, post, base, inl);
+    else if (kind === 'post') side += card(o, post, base, inl), cards++;
     else if (kind === 'refs') tail = `<section class="bl-refs"><h2 id="${post.slug}-references" class="plain">${langs ? both("References || 参考文献") : "References"}</h2><ol>${order.map((k, n) => `<li id="${post.slug}-ref-${n + 1}">${refs[k]}</li>`).join('')}</ol></section>`;
     else throw new Error(`${post.slug}: unknown block "${kind}"`);
   }
   if (tail) toc.push({ id: post.slug + '-references', text: langs ? 'References || 参考文献' : 'References', lang: '', k: '' });
   toc.push({ id: post.slug + '-citation', text: langs ? 'Citation || 引用' : 'Citation', lang: '', k: '' });
   const words = post.body.replace(/^---[\s\S]*?^:::/gm, '').replace(/[\u4e00-\u9fff]/g, '').split(/\s+/).length;
-  return { html, side, tail, toc, langs, minutes: Math.max(1, Math.round(words / 220)) };
+  return { html, side, cards, tail, toc, langs, minutes: Math.max(1, Math.round(words / 220)) };
 }
 const li = t => `<li class="${t.sub ? 'sub ' : ''}${t.lang ? 'lang' : ''}"${t.lang ? ` lang="${t.lang}"` : ''}><a href="#${t.id}"><span>${t.k}</span><em>${both(t.text)}</em></a></li>`;
 const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -108,7 +113,7 @@ function article(p, r, base, href, back, all) {
   const src = p.source && pair(p.source), url = `${SITE}/blog/${p.slug}/`, i = all.indexOf(p), newer = all[i - 1], older = all[i + 1];
   const bib = `@misc{li${p.date.slice(0, 4)}${slugify(p.title).split('-').filter(w => w.length > 3)[0] || 'post'},\n  title  = {${p.title}},\n  author = {Li, William Yijiang},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
-  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}</summary><div>${r.side}</div></details>` : ''}</aside>
+  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}</summary><div class="bl-deck"><div class="bl-track">${r.side}</div>${r.cards > 1 ? `<div class="bl-turn"><button type="button" aria-label="Previous post">‹</button><span>${Array.from({ length: r.cards }, (_, i) => `<button type="button" aria-label="Post ${i + 1} of ${r.cards}"></button>`).join('')}</span><button type="button" aria-label="Next post">›</button></div>` : ''}</div></details>` : ''}</aside>
 <article class="bl-post"><header>${r.langs ? SWITCH : ''}<div class="bl-tags">${tags(p, back === '#blog' ? '' : back)}</div>
 <h1>${title(p)}</h1><p class="bl-dek">${summary(p)}</p>
 <div class="bl-authors">${people(p)}</div><div class="bl-places">${places(p, base)}</div>
@@ -135,7 +140,7 @@ const posts = fs.readdirSync(path.join(root, 'posts')).filter(f => f.endsWith('.
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 if (preview) {
   fs.mkdirSync(path.join(preview, 'assets'), { recursive: true });
-  for (const f of fs.readdirSync(path.join(root, 'blog/assets'))) if (/\.(mp4|jpg)$/.test(f)) fs.copyFileSync(path.join(root, 'blog/assets', f), path.join(preview, 'assets', f));
+  for (const f of fs.readdirSync(path.join(root, 'blog/assets'))) if (/\.(mp4|jpe?g|png|webp|gif)$/.test(f)) fs.copyFileSync(path.join(root, 'blog/assets', f), path.join(preview, 'assets', f));
   fs.cpSync(path.join(root, 'blog/assets/katex'), path.join(preview, 'assets/katex'), { recursive: true });
   for (const f of new Set(['profile.png', ...posts.flatMap(p => semi(p.affiliations || PLACES).map(a => a.url).filter(Boolean))])) fs.copyFileSync(path.join(root, 'images', f), path.join(preview, 'assets', f));
   const main = `<div class="bl-view" id="blog">${list(posts, p => '#' + p.slug)}</div>` + posts.map(p => `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', x => '#' + x.slug, '#blog', posts)}</div>`).join('');
