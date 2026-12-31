@@ -361,26 +361,46 @@ function renderPlainView() {
     renderPlainLife();
 }
 
+// A photo wall; clicking a photo opens it full size.
 function renderPlainLife() {
     const host = document.getElementById('pv-life-body');
-    if (!host) return;
     const items = content.life && content.life.files;
-    if (!items) return;
+    if (!host || !items) return;
 
-    const body = Object.values(items).map(item => {
-        const photos = (item.images || []).map((src, i) => {
-            const cap = (item.captions || [])[i] || item.title;
-            return `<figure class="pv-life-photo"><img src="${pvEscapeAttr(src)}" alt="${pvEscapeAttr(cap)}" loading="lazy">`
-                 + `<figcaption>${pvEscape(cap)}</figcaption></figure>`;
-        }).join('');
-        return `<div class="pv-life">`
-            + `<div class="pv-life-title">${pvEscape(item.title)}</div>`
-            + `<p class="pv-life-text">${pvRenderInlineMarkdown(item.content)}</p>`
-            + (photos ? `<div class="pv-life-photos">${photos}</div>` : '')
-            + `</div>`;
-    }).join('');
+    const photos = Object.values(items).flatMap(item => (item.images || []).map((src, i) =>
+        ({ src, caption: (item.captions || [])[i] || item.title })));
 
-    host.innerHTML = `<div class="pv-life-full" id="pv-life-full" hidden>${body}</div>`;
+    host.innerHTML = `<div class="pv-life-full" id="pv-life-full" hidden>`
+        + photos.map(p => `<button type="button" class="pv-photo-tile">`
+            + `<img src="${pvEscapeAttr(p.src)}" alt="" loading="lazy">`
+            + `<span>${pvEscape(p.caption)}</span></button>`).join('')
+        + `</div>`
+        + `<dialog class="pv-lightbox" aria-label="Photo viewer"><img alt=""><p aria-live="polite"></p>`
+        + `<button type="button" data-step="-1" aria-label="Previous photo">←</button>`
+        + `<button type="button" data-step="1" aria-label="Next photo">→</button>`
+        + `<button type="button" aria-label="Close">×</button></dialog>`;
+
+    const box = host.querySelector('.pv-lightbox');
+    let current = 0;
+    const show = i => {
+        current = (i + photos.length) % photos.length;
+        const { src, caption } = photos[current];
+        box.querySelector('img').src = src;
+        box.querySelector('img').alt = caption;
+        box.querySelector('p').textContent = caption;
+    };
+
+    host.querySelectorAll('.pv-photo-tile').forEach((tile, i) =>
+        tile.addEventListener('click', () => { show(i); box.showModal(); }));
+    // The arrows step through the photos; a click anywhere but the photo closes.
+    box.addEventListener('click', e => {
+        if (e.target.dataset.step) show(current + Number(e.target.dataset.step));
+        else if (e.target.tagName !== 'IMG') box.close();
+    });
+    box.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    });
 }
 
 // Show or hide the Beyond research photos. Returns the resulting state.
