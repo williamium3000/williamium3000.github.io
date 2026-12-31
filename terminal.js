@@ -645,6 +645,8 @@ async function init() {
     
     // Initialize view (must be after data is loaded)
     initializeView();
+    // The sections have just been filled in, which moves them, so go to the linked one again.
+    if (location.hash.startsWith('#pv-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     
     // Terminal-specific initialization
     if (terminalOutput) {
