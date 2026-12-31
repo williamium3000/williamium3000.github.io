@@ -17,7 +17,7 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
     <link rel="manifest" href="images/site.webmanifest">
-    <link rel="stylesheet" href="terminal.css?v=20260903a">
+    <link rel="stylesheet" href="terminal.css?v=20261231a">
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-STGLQW4BJX"></script>
@@ -147,19 +147,13 @@
                     </button>
                 </h2>
                 <div class="pv-chat-full" id="pv-chat-full" hidden>
-                    <p>I am happy to discuss collaborations and chat about research. Pick a time slot below, or just
-                        <a href="mailto:yijiangli@ucsd.edu">email me</a>.</p>
-                    <div class="pv-calendly" id="pv-calendly">
-                        <div class="pv-calendly-status" id="pv-calendly-status">Loading the calendar…</div>
-                        <!-- Calendly inline widget begin -->
-                        <div class="calendly-inline-widget" id="pv-calendly-widget"
-                            data-url="https://calendly.com/liyijiang3000/30-min-chat"
-                            style="min-width:320px;height:700px;"></div>
-                        <!-- widget.js is injected by the loader below, once this is on screen -->
-                        <!-- Calendly inline widget end -->
+                    <p>I am happy to discuss collaborations and chat about research.
+                        <a href="https://calendar.app.google/kTZKwpw9E33z4Lhf9" target="_blank" rel="noopener">Book a time</a> on Google Calendar, or just
+                        <a href="mailto:yijiangli@ucsd.edu">email me</a>. My schedule is below.</p>
+                    <div class="pv-calendar" id="pv-calendar">
+                        <div class="pv-calendar-status" id="pv-calendar-status">Loading the calendar…</div>
+                        <!-- the Google Calendar iframe is added by the loader below, once this is on screen -->
                     </div>
-                    <p class="pv-calendly-fallback">Or book directly at
-                        <a href="https://calendly.com/liyijiang3000/30-min-chat" target="_blank" rel="noopener">calendly.com/liyijiang3000/30-min-chat</a>.</p>
                 </div>
             </section>
 
@@ -191,11 +185,11 @@
     <script>document.getElementById('pv-year').textContent = new Date().getFullYear();</script>
     <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
     <script>
-        // Both the Calendly widget and the ClustrMaps globe size themselves to
+        // Both the Google Calendar embed and the ClustrMaps globe size themselves to
         // their container, so they must not load while the web view is still
         // display:none. Inject each one only once it is actually on screen.
         (function () {
-            whenVisible(document.getElementById('pv-calendly'), loadCalendly);
+            whenVisible(document.getElementById('pv-calendar'), loadCalendar);
             loadGlobe();
 
             function whenVisible(target, load) {
@@ -210,36 +204,27 @@
                 io.observe(target);
             }
 
-            function loadCalendly() {
-                var box = document.getElementById('pv-calendly');
-                var slot = document.getElementById('pv-calendly-widget');
-                var status = document.getElementById('pv-calendly-status');
-                if (!box || !slot || document.getElementById('calendly-js')) return;
+            // Both calendars are shared as free/busy only, so visitors see "busy"
+            // blocks and no event details. A week grid is unreadable on a phone,
+            // so narrow screens get the agenda list.
+            function loadCalendar() {
+                var box = document.getElementById('pv-calendar');
+                var status = document.getElementById('pv-calendar-status');
+                var params = new URLSearchParams({
+                    mode: box.clientWidth < 560 ? 'AGENDA' : 'WEEK',
+                    ctz: 'America/Los_Angeles',
+                    showTitle: 0,
+                    showPrint: 0,
+                    showCalendars: 0
+                });
+                params.append('src', 'yil324@ucsd.edu');
+                params.append('src', 'liyijiang3000@gmail.com');
 
-                var s = document.createElement('script');
-                s.id = 'calendly-js';
-                s.src = 'https://assets.calendly.com/assets/external/widget.js';
-                s.async = true;
-                s.onerror = giveUp;
-                document.body.appendChild(s);
-
-                // The widget renders into an iframe; poll for it rather than trust
-                // a load event, which fires for error pages too.
-                var waited = 0;
-                var timer = setInterval(function () {
-                    if (slot.querySelector('iframe')) {
-                        clearInterval(timer);
-                        if (status) status.remove();
-                    } else if ((waited += 500) >= 20000) {
-                        clearInterval(timer);
-                        giveUp();
-                    }
-                }, 500);
-
-                function giveUp() {
-                    clearInterval(timer);
-                    box.hidden = true;
-                }
+                var frame = document.createElement('iframe');
+                frame.title = 'William\'s schedule (busy times only)';
+                frame.onload = function () { status.remove(); };
+                frame.src = 'https://calendar.google.com/calendar/embed?' + params;
+                box.appendChild(frame);
             }
 
             // ClustrMaps is gone; MapMyVisitors serves the same widget. Its script
