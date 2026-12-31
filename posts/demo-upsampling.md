@@ -11,10 +11,30 @@ thumb: upsampling
 draft: true
 ---
 
+<!-- 帖子卡片，显示在右栏目录下面。现在没有帖子，所以整段注释掉，页面上什么都不显示。
+     有帖子时，把需要的那一块移到注释外面，填上链接和文字。可以放多块，按顺序显示。
+     可选的行：title、image（放在 blog/assets/ 里）、likes、date、handle。其他平台只写 url 也可以。
+
 ::: post
-image: thumb-upsampling.svg
-This card holds one of your own posts on X, with its picture and a link to the original. || 这里放你自己的一条 X 帖子，带图片和原帖链接。
+site: x
+url: https://x.com/Williamiumli/status/帖子编号
+English text || 中文内容
 :::
+
+::: post
+site: xhs
+url: https://www.xiaohongshu.com/explore/笔记编号
+title: English title || 笔记标题
+English text || 中文内容
+:::
+
+::: post
+site: zhihu
+url: https://zhuanlan.zhihu.com/p/文章编号
+title: English title || 文章标题
+English text || 中文内容
+:::
+-->
 
 ::: widget film
 The browser draws every frame live, so there is no video file. The dots are a sketch, not data. || 每一帧都由浏览器实时画出，没有视频文件。圆点只是示意，不是数据。
@@ -74,7 +94,7 @@ Each square is an equal part of the training budget. || 每个方格代表同样
 
 ::: chart line
 title: What the late steps receive || 后面的步骤分到多少训练
-sub: Point at the chart to read values, or switch to the table. || 把鼠标移到图上看数值，也可以切换成表格。
+sub: Point at or tap the chart to read values, or switch to the table. || 把鼠标移到图上，或点一下图，就能看数值，也可以切换成表格。
 source: Computed from the sampling rule || 按采样规则计算
 x: Sampling rate of late steps || 后面步骤的采样倍数
 y: Share of training (%) || 占训练的比例（%）

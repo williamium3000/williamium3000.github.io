@@ -3,6 +3,7 @@ title: A law for sizing image models
 title_zh: 图像模型该做多大：一条缩放定律
 date: 2026-12-30
 updated: 2026-12-31
+venue: Venue 2027
 tags: Scaling, Image generation, Demo
 summary: A fixed training budget has one best model size. This demo shows how that size moves as the budget grows.
 summary_zh: 训练预算固定时，有一个最合适的模型大小。这个演示展示预算增加时它怎么变。
@@ -17,8 +18,21 @@ A surface of loss over model size and compute. The line along the valley is the 
 :::
 
 ::: post
+site: x
 image: thumb-scaling.svg
-This card holds one of your own posts on X. Put its text and link in the Markdown file and it stays beside the article while people read. || 这里放你自己的一条 X 帖子。把文字和链接写进 Markdown 文件，读者往下看时它会一直留在旁边。
+A sample X post. It stays beside the article while people read. || X 帖子的示例，读者往下看时会一直留在旁边。
+:::
+
+::: post
+site: xhs
+title: A sample note || 笔记标题示例
+A sample Xiaohongshu note, with a title above the text. || 小红书笔记的示例，正文上面可以有标题。
+:::
+
+::: post
+site: zhihu
+title: A sample article || 文章标题示例
+A sample Zhihu article or answer. || 知乎文章或回答的示例。
 :::
 
 ::: en
@@ -88,7 +102,7 @@ The constants are set so that the best ratio is 50 tokens per parameter, close t
 
 ::: chart line
 title: Three fixed sizes as compute grows || 三个固定大小随算力的变化
-sub: Point at the chart to read values, or switch to the table. || 把鼠标移到图上看数值，也可以切换成表格。
+sub: Point at or tap the chart to read values, or switch to the table. || 把鼠标移到图上，或点一下图，就能看数值，也可以切换成表格。
 source: Formula above, illustrative constants || 上面的公式，常数仅作示意
 x: Compute (FLOPs) || 算力（FLOPs）
 y: Loss || 损失

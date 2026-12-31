@@ -19,7 +19,7 @@
   setLang(store('blogLang') === 'zh' ? 'zh' : 'en');
   $$('.bl-lang button').forEach(b => b.onclick = () => { store('blogLang', b.dataset.lang); setLang(b.dataset.lang); redraw.forEach(f => f()); mark(); });
 
-  // Contents and X cards: open at the side on wide screens, folded in a bar on narrow ones, one open at a time.
+  // Contents and post cards: open at the side on wide screens, folded in a bar on narrow ones, one open at a time.
   const wide = matchMedia('(min-width:820px)'), fold = () => $$('.bl-side details').forEach(d => { d.open = wide.matches; }); wide.addEventListener('change', () => { fold(); mark(); }); fold();
   // A link to a heading in the other language switches to that language first.
   const target = () => { let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return null; } const el = id ? document.getElementById(id) : null, l = el?.closest('.bi .lang')?.getAttribute('lang'); if (l && (l === 'zh') !== body.classList.contains('zh')) { setLang(l); redraw.forEach(f => f()); } return el; };
@@ -27,6 +27,10 @@
   const views = $$('.bl-view');
   if (views.length) { const go = () => { const el = target(), v = el?.closest('.bl-view') || views[0]; views.forEach(x => x.hidden = x !== v); if (el && el !== v) el.scrollIntoView(); else scrollTo(0, 0); redraw.forEach(f => f()); dispatchEvent(new Event('scroll')); }; addEventListener('hashchange', go); go(); }
   else { const go = () => target()?.scrollIntoView(); addEventListener('hashchange', go); if (location.hash) go(); }
+
+  // Tags: "#tag=agents" shows only the posts with that tag. An unknown or empty tag shows them all.
+  const chips = $$('.bl-filter a'), filter = () => { let want = ''; try { want = decodeURIComponent(location.hash.match(/^#tag=(.*)/)?.[1] || ''); } catch { /* a broken link shows every post */ } const all = $$('.bl-list .pv-post'), has = p => p.dataset.tags.split(' ').includes(want); if (!all.some(has)) want = ''; all.forEach(p => { p.hidden = !!want && !has(p); }); chips.forEach(c => { if (decodeURIComponent(c.hash.slice(5)) === want) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); }); };
+  if (chips.length) { addEventListener('hashchange', filter); filter(); }
 
   const mark = () => { const hs = $$('.bl-post h2, .bl-post h3').filter(h => h.offsetParent); const end = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4, line = hs[0] ? parseFloat(getComputedStyle(hs[0]).scrollMarginTop) + 12 : 0, cur = end ? hs[hs.length - 1] : hs.filter(h => h.getBoundingClientRect().top < line).pop() || hs[0]; $$('.bl-toc a').forEach(a => a.classList.toggle('on', !!cur && decodeURIComponent(a.hash.slice(1)) === cur.id)); let top; $$('.bl-toc li').filter(l => l.offsetParent || l.classList.contains('sub')).forEach(l => { if (!l.classList.contains('sub')) { top = l; l.classList.remove('open'); } else if (top?.lang === l.lang) l.top = top; }); $$('.bl-toc li').forEach(l => { const on = l.querySelector('.on'); if (on) { const t = l.top || l; t.classList.add('open'); } }); $$('.bl-toc li.sub').forEach(l => l.classList.toggle('show', !wide.matches || !!l.top?.classList.contains('open'))); };
   addEventListener('scroll', mark, { passive: true }); mark();
@@ -40,19 +44,21 @@
   $$('.bl-copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.nextElementSibling.innerText); b.innerHTML = B('Copied', '已复制'); } catch { const r = document.createRange(); r.selectNodeContents(b.nextElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); b.innerHTML = B('Selected', '已选中'); } setTimeout(() => { b.innerHTML = B('Copy', '复制'); }, 1500); });
   $$('.bl-top').forEach(a => a.onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
   $$('.bl-refs').forEach(s => { const n = $$('li', s).length; if (n < 3) return; s.classList.add('short'); const b = document.createElement('button'); b.type = 'button'; b.className = 'bl-more'; b.innerHTML = B(`Show all ${n} references`, `显示全部 ${n} 条文献`); b.onclick = () => { s.classList.remove('short'); b.remove(); }; s.append(b); });
-  addEventListener('click', e => { const a = e.target.closest('.bl-cite > a'); if (a) { const s = document.getElementById(a.hash.slice(1))?.closest('.bl-refs'); s?.classList.remove('short'); s?.querySelector('.bl-more')?.remove(); } }, true);
+  // References: with a mouse the number links to the list. On a touch screen a tap opens the pop-up instead.
+  const touch = matchMedia('(hover: none)');
+  addEventListener('click', e => { const a = e.target.closest('.bl-cite > a'), c = a?.parentElement, was = c?.classList.contains('open'); if (!e.target.closest('.bl-tip')) $$('.bl-cite.open').forEach(x => x.classList.remove('open')); if (!a) return; if (touch.matches) { e.preventDefault(); c.classList.toggle('open', !was); place({ target: c }); return; } const s = document.getElementById(a.hash.slice(1))?.closest('.bl-refs'); s?.classList.remove('short'); s?.querySelector('.bl-more')?.remove(); }, true);
 
   const si = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : Math.round(n / 1e6) + 'M';
   const widgets = {
     'scaling-law'(el) {
       const a = .35, A = 60, Bk = A * 50 ** a, E = .06, loss = (N, C) => E + A / N ** a * .1 + Bk / (C / 6 / N) ** a * .1;
-      el.innerHTML = `<svg viewBox="0 0 640 300" role="img" aria-label="Loss against model size"></svg><div class="bl-row"><label for="bl-c">${B('Compute', '算力')}</label><input id="bl-c" type="range" min="18" max="21" step=".01" value="19.5"></div><div class="bl-nums"></div>`;
+      el.innerHTML = `<svg role="img" aria-label="Loss against model size"></svg><div class="bl-row"><label for="bl-c">${B('Compute', '算力')}</label><input id="bl-c" type="range" min="18" max="21" step=".01" value="19.5"></div><div class="bl-nums"></div>`;
       const svg = el.querySelector('svg'), inp = el.querySelector('input'), nums = el.querySelector('.bl-nums');
-      const X = N => 50 + (Math.log10(N) - 7) / 3 * 570, best = C => Math.sqrt(C / 300);
+      let W = 640; const X = N => 50 + (Math.log10(N) - 7) / 3 * (W - 70), best = C => Math.sqrt(C / 300);
       const lo = E, hi = loss(best(1e18), 1e18) * 1.35, Y = l => 255 - (l - lo) / (hi - lo) * 235;
       const path = C => { let d = '', on = false; for (let e = 7; e <= 10.001; e += .03) { const y = Y(loss(10 ** e, C)); if (y < 10) { on = false; continue; } d += `${on ? 'L' : 'M'}${X(10 ** e).toFixed(1)} ${y.toFixed(1)}`; on = true; } return d; };
-      const draw = () => { const C = 10 ** +inp.value, N = best(C), D = C / 6 / N, x = X(N), y = Y(loss(N, C)), ink = css('--pv-ink'), acc = css('--pv-accent'), rule = css('--pv-rule');
-        svg.innerHTML = [18, 18.75, 19.5, 20.25, 21].map(c => `<path d="${path(10 ** c)}" fill="none" stroke="${rule}" stroke-width="1.5"/>`).join('') + `<path d="M50 10V255H620" fill="none" stroke="${ink}"/><path d="${path(C)}" fill="none" stroke="${acc}" stroke-width="2.5"/><path d="M${x} ${y}V255" stroke="${acc}" stroke-dasharray="3 4"/><circle cx="${x}" cy="${y}" r="5.5" fill="${acc}"/>` + [['10M', 1e7], ['100M', 1e8], ['1B', 1e9], ['10B', 1e10]].map(([t, n]) => `<text x="${X(n)}" y="274" text-anchor="${n === 1e10 ? 'end' : 'middle'}">${t}</text>`).join('') + `<text x="335" y="294" text-anchor="middle">${isZh(el) ? '参数量' : 'parameters'}</text><text x="60" y="20">${isZh(el) ? '损失' : 'loss'}</text>`;
+      const draw = () => { const w = el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) * 2; if (w < 50) return; W = w; svg.setAttribute('viewBox', `0 0 ${W} 300`); const C = 10 ** +inp.value, N = best(C), D = C / 6 / N, x = X(N), y = Y(loss(N, C)), ink = css('--pv-ink'), acc = css('--pv-accent'), rule = css('--pv-rule');
+        svg.innerHTML = [18, 18.75, 19.5, 20.25, 21].map(c => `<path d="${path(10 ** c)}" fill="none" stroke="${rule}" stroke-width="1.5"/>`).join('') + `<path d="M50 10V255H${W - 20}" fill="none" stroke="${ink}"/><path d="${path(C)}" fill="none" stroke="${acc}" stroke-width="2.5"/><path d="M${x} ${y}V255" stroke="${acc}" stroke-dasharray="3 4"/><circle cx="${x}" cy="${y}" r="5.5" fill="${acc}"/>` + [['10M', 1e7], ['100M', 1e8], ['1B', 1e9], ['10B', 1e10]].map(([t, n]) => `<text x="${X(n)}" y="274" text-anchor="${n === 1e10 ? 'end' : 'middle'}">${t}</text>`).join('') + `<text x="${W / 2 + 15}" y="294" text-anchor="middle">${isZh(el) ? '参数量' : 'parameters'}</text><text x="60" y="20">${isZh(el) ? '损失' : 'loss'}</text>`;
         const e = Math.floor(+inp.value); nums.innerHTML = [[`${(C / 10 ** e).toFixed(1)}×10<sup>${e}</sup>`, 'FLOPs'], [si(N), B('best size', '最佳参数量')], [si(D), B('tokens', 'token 数')], [Math.round(D / N), B('tokens per parameter', '每个参数的 token 数')]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join(''); };
       inp.oninput = draw; return draw;
     },
@@ -76,7 +82,9 @@
         svg.innerHTML = Array.from({ length: nt + 1 }, (_, k) => { const v = lo + k * step; return `<path d="M${l} ${Y(v)}H${W - r}" stroke="${rule}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(dp)}</text>`; }).join('') + data.map((d, i) => i % every ? '' : `<text x="${X(i)}" y="${H - 28}" text-anchor="middle"></text>`).join('') + `<text class="xl" x="${(l + W) / 2}" y="${H - 6}" text-anchor="middle"></text>` + (at >= 0 ? `<path d="M${X(at)} ${tp}V${H - bt}" stroke="${st[1][0]}" stroke-dasharray="2 3"/>` : '') + names.map((_, j) => `<path d="${data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(+d[j + 1]).toFixed(1)}`).join('')}" fill="none" stroke="${st[j % 3][0]}" stroke-width="2.2" stroke-dasharray="${st[j % 3][1]}"/>` + data.map((d, i) => `<circle cx="${X(i)}" cy="${Y(+d[j + 1])}" r="${i === at ? 5 : 2.6}" fill="${st[j % 3][0]}"/>`).join('')).join('');
         const ts = $$('text[y="' + (H - 28) + '"]', svg); data.filter((_, i) => !(i % every)).forEach((d, i) => { ts[i].textContent = d[0]; }); svg.querySelector('.xl').textContent = pick(xl); el.querySelector('.bl-axis').textContent = pick(yl); $$('span', leg).forEach((s, i) => { s.textContent = pick(names[i]); }); $$('th', tb).forEach((c, i) => { c.textContent = pick(rows[0][i]); }); };
       const move = e => { const b = svg.getBoundingClientRect(); at = Math.max(0, Math.min(data.length - 1, Math.round((e.clientX - b.left - l) / (W - l - r) * (data.length - 1)))); draw(); hov.hidden = false; hov.replaceChildren(cell('b', data[at][0]), ...names.map((n, j) => cell('div', `${pick(n)}: ${data[at][j + 1]}`))); hov.style.left = Math.max(0, Math.min(W - 140, X(at) > W / 2 ? X(at) - 150 : X(at) + 12)) + 'px'; };
-      svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', () => { at = -1; hov.hidden = true; draw(); });
+      svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); const clear = () => { if (at < 0) return; at = -1; hov.hidden = true; draw(); };
+      // A finger leaves the chart as soon as it lifts, so a tapped value stays until the next tap elsewhere.
+      svg.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') clear(); }); addEventListener('pointerdown', e => { if (!svg.contains(e.target)) clear(); });
       btn.onclick = () => { const t = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', t); btn.innerHTML = t ? B('Chart', '图表') : B('Table', '表格'); el.querySelector('.plot').hidden = t; el.querySelector('.bl-table').hidden = !t; if (!t) draw(); };
       return draw;
     },
