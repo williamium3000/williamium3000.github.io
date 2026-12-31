@@ -1170,47 +1170,153 @@ body.pv-active {
     color: var(--pv-soft);
 }
 
-/* --- beyond research --- */
-.pv-life {
-    margin-bottom: 30px;
+/* --- beyond research: photo wall --- */
+/* Rows alternate wide + narrow, narrow + wide. A short last row stretches to fit. */
+.pv-life-full {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
 }
 
-.pv-life-title {
-    font-weight: 600;
-    font-size: 16px;
-    margin-bottom: 4px;
+.pv-life-full[hidden] {
+    display: none;
 }
 
-.pv-life-text {
-    font-size: 15px;
-    color: var(--pv-muted);
+.pv-photo-tile {
+    position: relative;
+    flex: 1 1 34%;
+    height: 236px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--pv-rule);
+    cursor: zoom-in;
 }
 
-.pv-life-photos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 6px;
+.pv-photo-tile:nth-child(4n + 1),
+.pv-photo-tile:nth-child(4n) {
+    flex: 1.6 1 54%;
 }
 
-.pv-life-photo {
-    margin: 0;
-}
-
-.pv-life-photo img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 4px;
-    border: 1px solid var(--pv-rule);
+.pv-photo-tile img {
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
 }
 
-.pv-life-photo figcaption {
+.pv-photo-tile:hover img {
+    transform: scale(1.04);
+}
+
+.pv-photo-tile:focus-visible {
+    outline: 2px solid var(--pv-accent);
+    outline-offset: 2px;
+}
+
+.pv-photo-tile span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 10px 12px;
+    border-radius: inherit;
+    /* The hairline keeps bright skies from melting into a white page. */
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(transparent 65%, rgba(0, 0, 0, 0.65));
+    color: #fff;
     font-family: var(--pv-mono);
     font-size: 11.5px;
-    color: var(--pv-soft);
-    margin-top: 6px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.pv-lightbox {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 56px 64px;
+    border: none;
+    background: rgba(12, 14, 16, 0.94);
+    color: #e8e6e1;
+    font-family: var(--pv-mono);
+}
+
+.pv-lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.pv-lightbox img {
+    min-height: 0;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.pv-lightbox p {
+    margin: 0;
+    color: inherit;
+    font-size: 12.5px;
+}
+
+.pv-lightbox button {
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border: none;
+    background: none;
+    color: inherit;
+    font: 20px var(--pv-mono);
+    cursor: pointer;
+}
+
+.pv-lightbox button[data-step="-1"] { left: 10px; }
+.pv-lightbox button[data-step="1"] { right: 10px; }
+.pv-lightbox button:last-child { top: 32px; right: 10px; }
+
+@media (max-width: 560px) {
+    /* Wide photos take a full row, narrow ones pair up. */
+    .pv-photo-tile {
+        height: 168px;
+    }
+
+    .pv-photo-tile span {
+        padding: 10px;
+        font-size: 10.5px;
+    }
+
+    .pv-photo-tile:nth-child(4n + 1),
+    .pv-photo-tile:nth-child(4n) {
+        flex-basis: 100%;
+        height: 210px;
+    }
+
+    .pv-lightbox {
+        padding: 56px 12px;
+    }
+
+    .pv-lightbox button[data-step] {
+        top: auto;
+        bottom: 24px;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pv-photo-tile img {
+        transition: none;
+    }
 }
 
 /* --- chat / calendly --- */
@@ -1252,7 +1358,6 @@ body.pv-active {
 /* --- justified running text --- */
 #pv-about-body p,
 #pv-about-body li,
-.pv-life-text,
 #pv-chat p {
     text-align: justify;
     hyphens: auto;
@@ -1291,14 +1396,6 @@ body.pv-active {
 .pv-pub .pv-pub-links {
     display: block;
     margin-top: 3px;
-}
-
-.pv-life-full {
-    margin-top: 16px;
-}
-
-.pv-life-full[hidden] {
-    display: none;
 }
 
 /* A section heading that doubles as an expand/collapse control. */
