@@ -27,6 +27,9 @@ const pair = s => {
   return { label: a, url: b };
 };
 const image = (base, f) => `${base}${base ? '../images' : 'assets'}/${esc(f)}`;
+// A picture in blog/assets. An SVG goes into the page itself, so it can follow the theme.
+const picture = (f, base) =>
+  f.endsWith('.svg') ? read(`blog/assets/${f}`) : `<img src="${base}assets/${esc(f)}" alt="">`;
 const katex = b => `<link rel="stylesheet" href="${b}assets/katex/katex.min.css">`;
 
 function parse(file) {
@@ -109,13 +112,7 @@ function card(o, post, base, inl) {
   const video = !o.video
     ? ''
     : `<video controls muted playsinline preload="metadata" ${o.video.endsWith('.mp4') ? `src="${file(o.video)}"${o.image ? ` poster="${file(o.image)}"` : ''}` : `class="bl-video" data-base="${file(o.video)}"`}></video>`;
-  const media =
-    video ||
-    (!o.image
-      ? ''
-      : o.image.endsWith('.svg')
-        ? read(`blog/assets/${o.image}`)
-        : `<img src="${file(o.image)}" alt="">`);
+  const media = video || (o.image ? picture(o.image, base) : '');
   // The link at the bottom right is stretched over the card in CSS, so a click anywhere opens the post.
   return `<div class="bl-x"><div class="who"><img src="${image(base, 'profile.png')}" alt="" width="40" height="40"><div><b>${esc(o.name || AUTHOR)}</b>${about ? `<small>${about}</small>` : ''}</div><span class="mark ${SITES[key] ? key : ''}" aria-hidden="true">${site.mark}</span></div>
 ${o.title ? `<b class="pt">${both(o.title)}</b>` : ''}<p>${text}</p>${media ? `<div class="pic">${media}</div>` : ''}
@@ -165,7 +162,7 @@ function render(post, base) {
     });
   const inl = s => both(s, x => cite(md.renderInline(x)));
   const frame = (o, inner, attr) =>
-    `<figure ${attr}>${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}${inner}${o.source ? `<div class="bl-src">${both('Source: || 来源：')} ${both(o.source)}</div>` : ''}<figcaption><b>${both(`Figure ${++fig}. || 图 ${fig}。`)}</b> ${inl(o.text)}</figcaption></figure>`;
+    `<figure ${attr}>${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}${inner}${o.source ? `<div class="bl-src">${both('Source: || 来源：')} ${inl(o.source)}</div>` : ''}<figcaption><b>${both(`Figure ${++fig}. || 图 ${fig}。`)}</b> ${inl(o.text)}</figcaption></figure>`;
   let html = '',
     side = [],
     tail = '',
@@ -186,6 +183,7 @@ function render(post, base) {
         `<video class="bl-video" muted loop playsinline controls preload="metadata" data-base="${base}assets/${name}" aria-label="${esc(o.text.split(' || ')[0].trim())}"></video>`,
         '',
       );
+    else if (kind === 'image') html += frame(o, `<div class="bl-img">${picture(o.image, base)}</div>`, '');
     else if (kind === 'widget')
       html += frame(o, '<div class="bl-stage"></div>', `class="bl-widget" data-widget="${name}"`);
     else if (kind === 'chart') {
@@ -417,7 +415,7 @@ if (preview) {
     posts
       .map(
         p =>
-          `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', x => '#' + x.slug, '#blog', posts)}</div>`,
+          `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', x => '#' + x.slug, '#blog', posts).replace(/href="\.\.\/([\w-]+)\/"/g, 'href="#$1"')}</div>`,
       )
       .join('');
   fs.writeFileSync(

@@ -188,6 +188,36 @@ body.zh .bi .lang[lang='en'],
   background: var(--pv-rule);
   border-radius: 1px;
 }
+/* Notes and marked terms in formulas, readable in both themes. */
+.katex [style*='color:blue'] {
+  color: #0b62d6 !important;
+}
+.katex [style*='color:red'] {
+  color: var(--pv-accent) !important;
+}
+.katex [style*='color:green'] {
+  color: #2c7a3f !important;
+}
+body:not(.light-mode) .katex [style*='color:blue'] {
+  color: #7db0ff !important;
+}
+body:not(.light-mode) .katex [style*='color:green'] {
+  color: #7fc98f !important;
+}
+.katex-display > .katex {
+  font-size: 1.08em;
+}
+.bl-img {
+  overflow-x: auto;
+}
+.bl-img > * {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+}
+.bl-img > img {
+  min-width: 0;
+}
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -208,6 +238,9 @@ body.zh .bi .lang[lang='en'],
   gap: 28px;
   align-items: center;
   padding: 24px 0;
+}
+.bl-list .pv-post:not(:has(.bl-thumb)) {
+  grid-template-columns: minmax(0, 1fr);
 }
 .pv-main .bl-thumb {
   display: block;
