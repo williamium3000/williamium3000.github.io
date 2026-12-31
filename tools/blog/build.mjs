@@ -1,4 +1,4 @@
-// posts/*.md -> blog/<slug>/index.html and blog/index.html.
+// posts/*.md -> blog/<slug>/index.html and blog/index.html. To write a post, read posts/_example.md.
 //   node build.mjs             published posts only
 //   node build.mjs --drafts    also posts marked "draft: true"
 //   node build.mjs --preview D one self-contained page with every post, in folder D
@@ -30,6 +30,15 @@ const image = (base, f) => `${base}${base ? '../images' : 'assets'}/${esc(f)}`;
 // A picture in blog/assets. An SVG goes into the page itself, so it can follow the theme.
 const picture = (f, base) =>
   f.endsWith('.svg') ? read(`blog/assets/${f}`) : `<img src="${base}assets/${esc(f)}" alt="">`;
+// "video: name.mp4" is one file, with "image:" as its first frame. "video: name" stands for four files, one set per
+// theme: name-light.mp4, name-light.jpg, name-dark.mp4 and name-dark.jpg.
+const movie = (o, base, attr) => {
+  const file = f => `${base}assets/${esc(f)}`,
+    src = o.video.endsWith('.mp4')
+      ? `src="${file(o.video)}"${o.image ? ` poster="${file(o.image)}"` : ''}`
+      : `data-base="${file(o.video)}"`;
+  return `<video controls muted playsinline preload="metadata" ${attr} ${src}></video>`;
+};
 const katex = b => `<link rel="stylesheet" href="${b}assets/katex/katex.min.css">`;
 
 function parse(file) {
@@ -79,25 +88,22 @@ const SITES = {
   x: {
     host: /(^|\.)(x|twitter)\.com$/,
     name: 'X',
-    home: 'https://x.com/Williamiumli',
     mark: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.2H4.3z"/></svg>',
     handle: '@Williamiumli',
   },
   xhs: {
     host: /(^|\.)(xiaohongshu\.com|xhslink\.com)$/,
     name: 'xhs || 小红书',
-    home: 'https://www.xiaohongshu.com/',
     mark: '小红书',
   },
-  zhihu: { host: /(^|\.)zhihu\.com$/, name: 'Zhihu || 知乎', home: 'https://www.zhihu.com/', mark: '知乎' },
+  zhihu: { host: /(^|\.)zhihu\.com$/, name: 'Zhihu || 知乎', mark: '知乎' },
 };
 function card(o, post, base, inl) {
-  if (!o.url && post.draft !== 'true') throw new Error(`${post.slug}: a post card needs "url:"`);
-  const host = o.url ? new URL(o.url).hostname.replace(/^www\./, '') : '';
+  if (!o.url) throw new Error(`${post.slug}: a post card needs "url:"`);
+  const host = new URL(o.url).hostname.replace(/^www\./, '');
   const key = o.site || Object.keys(SITES).find(k => SITES[k].host.test(host)) || host;
   const site = SITES[key] || { name: key, mark: esc(key) },
     [en, zh = en] = site.name.split(' || ');
-  const file = f => `${base}assets/${esc(f)}`;
   const about = [o.handle || site.handle, o.date]
     .filter(Boolean)
     .map((x, i) => `<span>${i ? '· ' : ''}${esc(x)}</span>`)
@@ -108,15 +114,11 @@ function card(o, post, base, inl) {
       .map(q => `<span class="para">${inl(q).replace(/\n/g, '<br>')}</span>`)
       .join(''),
   );
-  // "video: name.mp4" is one file, with "image:" as its first frame. "video: name" has a light and a dark version.
-  const video = !o.video
-    ? ''
-    : `<video controls muted playsinline preload="metadata" ${o.video.endsWith('.mp4') ? `src="${file(o.video)}"${o.image ? ` poster="${file(o.image)}"` : ''}` : `class="bl-video" data-base="${file(o.video)}"`}></video>`;
-  const media = video || (o.image ? picture(o.image, base) : '');
+  const media = o.video ? movie(o, base, '') : o.image ? picture(o.image, base) : '';
   // The link at the bottom right is stretched over the card in CSS, so a click anywhere opens the post.
   return `<div class="bl-x"><div class="who"><img src="${image(base, 'profile.png')}" alt="" width="40" height="40"><div><b>${esc(o.name || AUTHOR)}</b>${about ? `<small>${about}</small>` : ''}</div><span class="mark ${SITES[key] ? key : ''}" aria-hidden="true">${site.mark}</span></div>
 ${o.title ? `<b class="pt">${both(o.title)}</b>` : ''}<p>${text}</p>${media ? `<div class="pic">${media}</div>` : ''}
-<div class="foot"><span class="like">${o.likes ? `♥ ${esc(o.likes)}` : o.url ? '' : both('Sample || 示例')}</span><a href="${esc(o.url || site.home || '#')}" target="_blank" rel="noopener">${both(`View on ${en} || ${/^[A-Za-z]/.test(zh) ? `在 ${zh} ` : `在${zh}`}查看`)} ↗</a></div></div>`;
+<div class="foot"><span class="like">${o.likes ? `♥ ${esc(o.likes)}` : ''}</span><a href="${esc(o.url)}" target="_blank" rel="noopener">${both(`View on ${en} || ${/^[A-Za-z]/.test(zh) ? `在 ${zh} ` : `在${zh}`}查看`)} ↗</a></div></div>`;
 }
 
 function render(post, base) {
@@ -178,11 +180,7 @@ function render(post, base) {
       langs = true;
       html += `<div class="lang" lang="${kind}">${cite(md.render(body))}</div>`;
     } else if (kind === 'video')
-      html += frame(
-        o,
-        `<video class="bl-video" muted loop playsinline controls preload="metadata" data-base="${base}assets/${name}" aria-label="${esc(o.text.split(' || ')[0].trim())}"></video>`,
-        '',
-      );
+      html += frame(o, movie(o, base, `loop aria-label="${esc(o.text.split(' || ')[0].trim())}"`), '');
     else if (kind === 'image') html += frame(o, `<div class="bl-img">${picture(o.image, base)}</div>`, '');
     else if (kind === 'widget')
       html += frame(o, '<div class="bl-stage"></div>', `class="bl-widget" data-widget="${name}"`);
@@ -320,19 +318,13 @@ const ICON = {
 };
 const button = (l, u) => `<a href="${esc(u)}">${ICON[l] || ICON.Original}${both(LABEL[l] || l)}</a>`;
 const links = p => semi(p.links || '');
-const thumb = p => (p.thumb ? read(`blog/assets/thumb-${p.thumb}.svg`) : '');
 function article(p, r, base, href, back, all) {
-  const src = p.source && pair(p.source),
-    url = `${SITE}/blog/${p.slug}/`,
+  const url = `${SITE}/blog/${p.slug}/`,
     i = all.indexOf(p),
     newer = all[i - 1],
     older = all[i + 1];
   const names = semi(p.authors || PEOPLE).map(a => a.label),
-    bib = `@misc{${slugify(names[0].split(' ').pop())}${p.date.slice(0, 4)}${
-      slugify(p.title)
-        .split('-')
-        .filter(w => w.length > 3)[0] || 'post'
-    },\n  title  = {${p.title}},\n  author = {${names.join(' and ')}},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
+    bib = `@misc{${slugify(names[0].split(' ').pop())}${p.date.slice(0, 4)}${p.slug.split('-')[0]},\n  title  = {${p.title}},\n  author = {${names.join(' and ')}},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
   return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${contents(r.toc)}</ol></details>${r.side.length ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}${r.side.length > 1 ? ` ${r.side.length}` : ''}</summary><div class="bl-stack">${r.side.join('')}</div></details>` : ''}</aside>
 <article class="bl-post"><header>${r.langs ? SWITCH : ''}<div class="bl-tags">${tags(p, back === '#blog' ? '' : back)}</div>
@@ -341,8 +333,7 @@ function article(p, r, base, href, back, all) {
 <p class="bl-meta"><time>${dates(p.date)}</time>${p.updated ? ` · ${both('updated || 更新于')} ${dates(p.updated)}` : ''} · ${both(`${r.minutes} min read || 约 ${r.minutes} 分钟`)}</p>
 <div class="bl-btns">${links(p)
     .map(l => button(l.label, l.url))
-    .join('')}${button('BibTeX', `#${p.slug}-citation`)}</div>
-${src ? `<p class="bl-source">${both('Demo post. Components follow || 演示文章，组件参考了')} <a href="${esc(src.url)}">${esc(src.label)}</a>${both('; the text, drawings and code here are new. || 。文字、图和代码都是重新做的。')}</p>` : ''}</header>
+    .join('')}${button('BibTeX', `#${p.slug}-citation`)}</div></header>
 ${r.html}${r.tail}<section><h2 id="${p.slug}-citation" class="plain">${r.langs ? both('Citation || 引用') : 'Citation'}</h2><p>${r.langs ? both('Please cite this post as: || 引用本文请使用：') : 'Please cite this post as:'}</p><div class="bl-code"><button type="button" class="bl-copy">${both('Copy || 复制')}</button><pre><code>${esc(bib)}</code></pre></div></section>
 <div class="bl-btns"><a href="${esc(share)}">${both('Share on X || 分享到 X')}</a><a href="${back}">${both('More posts || 更多文章')}</a><a href="#${p.slug}" class="bl-top">${both('Back to top || 回到顶部')}</a></div>
 <nav class="bl-next" aria-label="Other posts">${newer ? `<a href="${href(newer)}"><small>${both('Newer || 下一篇')}</small>${title(newer)}</a>` : '<span></span>'}${older ? `<a href="${href(older)}"><small>${both('Older || 上一篇')}</small>${title(older)}</a>` : ''}</nav></article></div>`;
@@ -377,7 +368,7 @@ const list = (posts, href) =>
           .map(l => `<a href="${esc(l.url)}">${both(LABEL[l.label] || l.label)}</a>`)
           .join(
             '',
-          )}</div><div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${thumb(p)}</a>` : ''}</div>`,
+          )}</div><div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${picture(p.thumb, '')}</a>` : ''}</div>`,
     )
     .join('')}</div></div>`;
 const footer = `<footer class="pv-footer"><div>© ${new Date().getFullYear()} William Yijiang Li</div><div><a href="mailto:yijiangli@ucsd.edu">email</a><a href="https://x.com/Williamiumli">twitter</a><a href="https://github.com/williamium3000">github</a></div></footer>`;
@@ -426,7 +417,7 @@ if (preview) {
       home: SITE + '/',
       blog: '#blog',
       main,
-      head: `<meta name="claude:search" content="Preview of a blog with a post list and two demo posts. They show an opening video, a language switch, formulas, charts with a table view, an animated explainer, slider and filter figures, citations, code blocks and a side contents list. Serif text, monospace sidebar, dark red accent.">${katex('')}<style>${read('terminal.css')}\n${read('blog/assets/blog.css')}</style>`,
+      head: `${katex('')}<style>${read('terminal.css')}\n${read('blog/assets/blog.css')}</style>`,
       foot: `<script>${read('blog/assets/blog.js')}</script><script>${read('blog/assets/figures.js')}</script>`,
     }),
   );

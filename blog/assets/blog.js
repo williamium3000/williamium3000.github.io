@@ -27,7 +27,7 @@
     if (t) v.currentTime = t;
     if (was) v.play().catch(() => {});
   };
-  $$('.bl-video').forEach(setVideo);
+  $$('video[data-base]').forEach(setVideo);
   $$('video').forEach(v =>
     new IntersectionObserver(
       ([e]) => {
@@ -47,7 +47,7 @@
     body.classList.toggle('light-mode');
     store('preferredTheme', light() ? 'light' : 'dark');
     label();
-    $$('.bl-video').forEach(setVideo);
+    $$('video[data-base]').forEach(setVideo);
     repaint();
   };
 
