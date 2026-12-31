@@ -502,26 +502,6 @@ body:not(.light-mode) .katex [style*='color:green'] {
 .pv-main .bl-tr .fail {
   color: var(--pv-accent);
 }
-.bl-next {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 32px;
-}
-.pv-main .bl-next a {
-  border: 1px solid var(--pv-rule);
-  border-radius: 4px;
-  padding: 14px 16px;
-  font-size: 16px;
-}
-.bl-next a:last-child:not(:first-child) {
-  text-align: right;
-}
-.bl-next small {
-  display: block;
-  font: 12.5px var(--pv-sans);
-  color: var(--pv-muted);
-}
 .bl-x {
   position: relative;
   border: 1px solid var(--pv-rule);

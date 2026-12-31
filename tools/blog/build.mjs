@@ -318,12 +318,9 @@ const ICON = {
 };
 const button = (l, u) => `<a href="${esc(u)}">${ICON[l] || ICON.Original}${both(LABEL[l] || l)}</a>`;
 const links = p => semi(p.links || '');
-function article(p, r, base, href, back, all) {
+function article(p, r, base, back) {
   const url = `${SITE}/blog/${p.slug}/`,
-    i = all.indexOf(p),
-    newer = all[i - 1],
-    older = all[i + 1];
-  const names = semi(p.authors || PEOPLE).map(a => a.label),
+    names = semi(p.authors || PEOPLE).map(a => a.label),
     bib = `@misc{${slugify(names[0].split(' ').pop())}${p.date.slice(0, 4)}${p.slug.split('-')[0]},\n  title  = {${p.title}},\n  author = {${names.join(' and ')}},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
   return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${contents(r.toc)}</ol></details>${r.side.length ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}${r.side.length > 1 ? ` ${r.side.length}` : ''}</summary><div class="bl-stack">${r.side.join('')}</div></details>` : ''}</aside>
@@ -335,8 +332,7 @@ function article(p, r, base, href, back, all) {
     .map(l => button(l.label, l.url))
     .join('')}${button('BibTeX', `#${p.slug}-citation`)}</div></header>
 ${r.html}${r.tail}<section><h2 id="${p.slug}-citation" class="plain">${r.langs ? both('Citation || 引用') : 'Citation'}</h2><p>${r.langs ? both('Please cite this post as: || 引用本文请使用：') : 'Please cite this post as:'}</p><div class="bl-code"><button type="button" class="bl-copy">${both('Copy || 复制')}</button><pre><code>${esc(bib)}</code></pre></div></section>
-<div class="bl-btns"><a href="${esc(share)}">${both('Share on X || 分享到 X')}</a><a href="${back}">${both('More posts || 更多文章')}</a><a href="#${p.slug}" class="bl-top">${both('Back to top || 回到顶部')}</a></div>
-<nav class="bl-next" aria-label="Other posts">${newer ? `<a href="${href(newer)}"><small>${both('Newer || 下一篇')}</small>${title(newer)}</a>` : '<span></span>'}${older ? `<a href="${href(older)}"><small>${both('Older || 上一篇')}</small>${title(older)}</a>` : ''}</nav></article></div>`;
+<div class="bl-btns"><a href="${esc(share)}">${both('Share on X || 分享到 X')}</a><a href="${back}">${both('More posts || 更多文章')}</a><a href="#${p.slug}" class="bl-top">${both('Back to top || 回到顶部')}</a></div></article></div>`;
 }
 const filters = posts => {
   const row = (name, kind, key) => {
@@ -406,7 +402,7 @@ if (preview) {
     posts
       .map(
         p =>
-          `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', x => '#' + x.slug, '#blog', posts).replace(/href="\.\.\/([\w-]+)\/"/g, 'href="#$1"')}</div>`,
+          `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', '#blog').replace(/href="\.\.\/([\w-]+)\/"/g, 'href="#$1"')}</div>`,
       )
       .join('');
   fs.writeFileSync(
@@ -427,7 +423,7 @@ if (preview) {
     script = (b, f) => `<script src="${b}assets/${f}.js"></script>`;
   for (const p of posts) {
     const d = path.join(root, 'blog', p.slug),
-      main = article(p, render(p, '../'), '../', x => `../${x.slug}/`, '../', posts);
+      main = article(p, render(p, '../'), '../', '../');
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(
       path.join(d, 'index.html'),
