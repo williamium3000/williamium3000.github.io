@@ -82,16 +82,16 @@ def best_size(compute, tokens_per_param=50):
 ::: widget scaling-law
 title: One budget, one best size || 一份预算，一个最佳大小
 sub: Drag the slider to change the compute. || 拖动滑块改变算力。
-source: Formula above, illustrative constants
+source: Formula above, illustrative constants || 上面的公式，常数仅作示意
 The constants are set so that the best ratio is 50 tokens per parameter, close to the value reported in the original post. || 常数只作示意，让最优比例为每个参数 50 个 token，接近原文报告的数值。
 :::
 
 ::: chart line
 title: Three fixed sizes as compute grows || 三个固定大小随算力的变化
 sub: Point at the chart to read values, or switch to the table. || 把鼠标移到图上看数值，也可以切换成表格。
-source: Formula above, illustrative constants
-x: Compute (FLOPs)
-y: Loss
+source: Formula above, illustrative constants || 上面的公式，常数仅作示意
+x: Compute (FLOPs) || 算力（FLOPs）
+y: Loss || 损失
 The smallest model is best at first and is overtaken as the budget grows. || 预算小时最小的模型最好，预算变大后被更大的模型超过。
 ---
 FLOPs,100M,300M,1B
