@@ -214,6 +214,7 @@
                 var params = new URLSearchParams({
                     mode: box.clientWidth < 560 ? 'AGENDA' : 'WEEK',
                     ctz: 'America/Los_Angeles',
+                    hl: 'en', // otherwise Google follows the visitor's browser language
                     showTitle: 0,
                     showPrint: 0,
                     showCalendars: 0
