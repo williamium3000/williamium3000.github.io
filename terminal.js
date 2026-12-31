@@ -574,7 +574,7 @@ function renderPlainPubs() {
     const render = pub => {
         const links = pvParseLinks(pub.links);
         return `<div class="pv-pub">`
-            + `<span class="pv-pub-title">${pvEscape(pub.title)}.</span> `
+            + `<span class="pv-pub-title">${pvEscape(pub.title)}${/[?!.]$/.test(pub.title) ? "" : "."}</span> `
             + `<span class="pv-pub-authors">${pvHighlightSelf(pub.authors)}.</span> `
             + `<span class="pv-pub-venue">${pvHighlightAward(pub.venue)}.</span> `
             + `<span class="pv-pub-links">${links}</span>`
