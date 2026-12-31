@@ -8,9 +8,10 @@
   const isZh = el => body.classList.contains('zh') && !!el.closest('.bi'), B = (en, zh) => `<span class="lang" lang="en">${en}</span><span class="lang" lang="zh">${zh}</span>`;
   const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 
-  // Videos: one file per theme, played only while on screen.
+  // Videos: one file per theme. They pause off screen; those in post cards wait for a click.
   const setVideo = v => { const f = v.dataset.base + (light() ? '-light' : '-dark'), t = v.currentTime, was = !v.paused; v.poster = f + '.jpg'; v.src = f + '.mp4'; if (t) v.currentTime = t; if (was) v.play().catch(() => {}); };
-  $$('.bl-video').forEach(v => { setVideo(v); if (!calm && !v.classList.contains('still')) new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), { threshold: .4 }).observe(v); });
+  $$('.bl-video').forEach(v => { setVideo(v); });
+  $$('video').forEach(v => new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!calm && !v.closest('.bl-x')) v.play().catch(() => {}); }, { threshold: .4 }).observe(v));
 
   const themeBtn = document.getElementById('bl-theme'), label = () => { themeBtn.textContent = light() ? 'Dark' : 'Light'; };
   label(); themeBtn.onclick = () => { body.classList.toggle('light-mode'); store('preferredTheme', light() ? 'light' : 'dark'); label(); $$('.bl-video').forEach(setVideo); redraw.forEach(f => f()); };
@@ -40,20 +41,34 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && !wide.matches) $$('.bl-side details[open]').forEach(d => { d.open = false; }); });
   // Keep a reference's pop-up inside the post.
   const place = e => { const c = e.target.closest?.('.bl-cite'); if (!c) return; const t = c.querySelector('.bl-tip'), p = c.closest('.bl-post').getBoundingClientRect(); t.style.marginLeft = ''; const r = t.getBoundingClientRect(); if (r.width) t.style.marginLeft = Math.max(0, p.left - r.left) + Math.min(0, p.right - r.right) + 'px'; }; addEventListener('mouseover', place); addEventListener('focusin', place);
-  // Post cards: one at a time. Drag with a mouse, swipe on a touch screen, or use the arrows and dots.
-  $$('.bl-deck').forEach(deck => {
-    const track = deck.querySelector('.bl-track'), cards = $$('.bl-x', track), turn = deck.querySelector('.bl-turn'); if (!turn) return;
-    const [prev, next] = [turn.firstElementChild, turn.lastElementChild], dots = $$('span button', turn); let from = null, moved = false, timer;
-    const step = () => cards[1].offsetLeft - cards[0].offsetLeft, at = () => Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / (step() || 1))));
-    const show = () => { if (!track.clientWidth) return; const i = at(); track.style.height = cards[i].offsetHeight + 'px'; dots.forEach((d, k) => d.setAttribute('aria-current', k === i)); prev.disabled = i === 0; next.disabled = i === cards.length - 1; cards.forEach((c, k) => { c.inert = k !== i; if (k !== i) c.querySelector('video')?.pause(); }); };
-    const to = i => { track.classList.add('free'); track.scrollTo({ left: Math.max(0, Math.min(cards.length - 1, i)) * step(), behavior: calm ? 'auto' : 'smooth' }); clearTimeout(timer); timer = setTimeout(() => { track.classList.remove('free'); show(); }, 500); };
-    prev.onclick = () => to(at() - 1); next.onclick = () => to(at() + 1); dots.forEach((d, i) => { d.onclick = () => to(i); });
-    track.addEventListener('scroll', () => { if (!from) show(); }, { passive: true }); new ResizeObserver(show).observe(track); cards.forEach(c => new ResizeObserver(show).observe(c)); show();
-    track.addEventListener('dragstart', e => e.preventDefault());
-    track.addEventListener('pointerdown', e => { moved = false; if (e.pointerType !== 'mouse' || e.button || e.target.closest('video')) return; from = { x: e.clientX, left: track.scrollLeft, i: at() }; });
-    addEventListener('pointermove', e => { if (!from) return; const d = e.clientX - from.x; if (!moved && Math.abs(d) < 6) return; moved = true; clearTimeout(timer); track.classList.add('free', 'drag'); track.scrollLeft = from.left - d; });
-    const drop = e => { if (!from) return; const f = from, d = e.clientX - f.x; from = null; track.classList.remove('drag'); if (moved) to(Math.abs(d) > 40 ? f.i - Math.sign(d) : f.i); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true); // a drag is not a click on the card
+  // Post cards show one at a time. Touch and trackpads scroll them natively; this adds arrows and mouse drag.
+  $$('.bl-track').forEach(track => {
+    const cards = [...track.children], [prev, count, next] = track.nextElementSibling?.children ?? [];
+    if (!next) return;
+    let i = 0, width = 0, from = null, moved = 0;
+    const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    const go = (k, behavior = calm ? 'instant' : 'smooth') => track.scrollTo({ left: k * step(), behavior });
+    const show = () => {
+      track.style.height = cards[i].offsetHeight + 'px';
+      count.textContent = `${i + 1} / ${cards.length}`;
+      prev.disabled = i === 0; next.disabled = i === cards.length - 1;
+    };
+    // A new width moves every card, so return to the current one.
+    const sizes = new ResizeObserver(() => { if (track.clientWidth !== width) { width = track.clientWidth; go(i, 'instant'); } if (width) show(); });
+    [track, ...cards].forEach(e => sizes.observe(e));
+    track.onscroll = () => { if (track.clientWidth !== width || !width) return; i = Math.round(track.scrollLeft / step()); show(); };
+    prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+
+    track.ondragstart = () => false;
+    track.onpointerdown = e => { moved = 0; if (e.pointerType === 'mouse' && !e.button && !e.target.closest('video')) from = { x: e.clientX, left: track.scrollLeft, i }; };
+    track.onpointermove = e => {
+      if (!from || Math.abs(e.clientX - from.x) < 6 && !moved) return;
+      moved = e.clientX - from.x;
+      track.setPointerCapture(e.pointerId); track.classList.add('free'); track.scrollLeft = from.left - moved;
+    };
+    track.onpointerup = track.onpointercancel = () => { if (from && moved) go(from.i - (Math.abs(moved) > 40 ? Math.sign(moved) : 0)); from = null; };
+    track.onscrollend = () => { if (!from) track.classList.remove('free'); };
+    track.onclick = e => { if (moved) e.preventDefault(); }; // a drag is not a click on the card
   });
   $$('.bl-toc a').forEach(a => a.addEventListener('click', () => { if (!wide.matches) a.closest('details').open = false; }));
   $$('.bl-copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.nextElementSibling.innerText); b.innerHTML = B('Copied', '已复制'); } catch { const r = document.createRange(); r.selectNodeContents(b.nextElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); b.innerHTML = B('Selected', '已选中'); } setTimeout(() => { b.innerHTML = B('Copy', '复制'); }, 1500); });
