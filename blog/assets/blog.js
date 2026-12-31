@@ -29,9 +29,17 @@
   if (views.length) { const go = () => { const el = target(), v = el?.closest('.bl-view') || views[0]; views.forEach(x => x.hidden = x !== v); if (el && el !== v) el.scrollIntoView(); else scrollTo(0, 0); redraw.forEach(f => f()); dispatchEvent(new Event('scroll')); }; addEventListener('hashchange', go); go(); }
   else { const go = () => target()?.scrollIntoView(); addEventListener('hashchange', go); if (location.hash) go(); }
 
-  // Tags: "#tag=agents" shows only the posts with that tag. An unknown or empty tag shows them all, and so does a second click on the current tag.
-  const chips = $$('.bl-filter a'), filter = () => { let want = ''; try { want = decodeURIComponent(location.hash.match(/^#tag=(.*)/)?.[1] || ''); } catch { /* a broken link shows every post */ } const all = $$('.bl-list .pv-post'), has = p => p.dataset.tags.split(' ').includes(want); if (!all.some(has)) want = ''; all.forEach(p => { p.hidden = !!want && !has(p); }); chips.forEach(c => { if (decodeURIComponent(c.hash.slice(5)) === want) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); }); };
-  if (chips.length) { addEventListener('hashchange', filter); filter(); chips.forEach(c => { c.onclick = e => { if (c.ariaCurrent) { e.preventDefault(); location.hash = 'tag='; } }; }); }
+  // Tags: "#tag=agents,iclr27". Within a row any chosen tag will do; topic and venue must both match.
+  const rows = $$('.bl-filter > div').map(r => $$('a', r)), none = document.querySelector('.bl-none');
+  const filter = () => {
+    const picked = (location.hash.match(/^#tag=(.*)/)?.[1] ?? '').split(',');
+    const chosen = rows.flat().map(c => c.dataset.tag).filter(t => picked.includes(encodeURIComponent(t))), posts = $$('.bl-list .pv-post');
+    posts.forEach(p => { const has = p.dataset.tags.split(' '); p.hidden = rows.some(r => { const on = r.map(c => c.dataset.tag).filter(t => chosen.includes(t)); return on.length && !on.some(t => has.includes(t)); }); });
+    none.hidden = posts.some(p => !p.hidden);
+    // Each chip links to the choice with itself added or taken away.
+    rows.flat().forEach(c => { const t = c.dataset.tag, on = chosen.includes(t); c.ariaCurrent = on || null; c.hash = 'tag=' + (on ? chosen.filter(x => x !== t) : [...chosen, t]).map(encodeURIComponent); });
+  };
+  if (rows.length) { addEventListener('hashchange', filter); filter(); }
 
   const mark = () => { const hs = $$('.bl-post h2, .bl-post h3').filter(h => h.offsetParent); const end = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4, line = hs[0] ? parseFloat(getComputedStyle(hs[0]).scrollMarginTop) + 12 : 0, cur = end ? hs[hs.length - 1] : hs.filter(h => h.getBoundingClientRect().top < line).pop() || hs[0]; $$('.bl-toc a').forEach(a => a.classList.toggle('on', !!cur && decodeURIComponent(a.hash.slice(1)) === cur.id)); let top; $$('.bl-toc li').filter(l => l.offsetParent || l.classList.contains('sub')).forEach(l => { if (!l.classList.contains('sub')) { top = l; l.classList.remove('open'); } else if (top?.lang === l.lang) l.top = top; }); $$('.bl-toc li').forEach(l => { const on = l.querySelector('.on'); if (on) { const t = l.top || l; t.classList.add('open'); } }); $$('.bl-toc li.sub').forEach(l => l.classList.toggle('show', !wide.matches || !!l.top?.classList.contains('open'))); };
   addEventListener('scroll', mark, { passive: true }); mark();

@@ -3,8 +3,8 @@ title: A law for sizing image models
 title_zh: 图像模型该做多大：一条缩放定律
 date: 2026-12-30
 updated: 2026-12-31
-venue: Venue 2027
-tags: Scaling, Image generation, Demo
+venue: venue27
+tags: scaling, img-gen, demo
 summary: A fixed training budget has one best model size. This demo shows how that size moves as the budget grows.
 summary_zh: 训练预算固定时，有一个最合适的模型大小。这个演示展示预算增加时它怎么变。
 source: How to Scale Text-to-image Models, by Wenhao Chai | https://wenhaochai.com/blogs/scaling-generative-models-101.html

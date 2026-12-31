@@ -2,7 +2,7 @@
 title: Train more where few runs reach
 title_zh: 在很少到达的地方多训练
 date: 2026-12-29
-tags: Agents, Post-training, Demo
+tags: agents, post-train, demo
 summary: Past agent runs rarely contain the last steps of a task. Sampling those steps more often helps, at almost no cost to the rest.
 summary_zh: 智能体过去的运行记录里，很少有任务的最后几步。多抽这些步骤会有帮助，对其余部分几乎没有影响。
 source: CDUP and Frontier SFT Recipe, by Shuyao Xu | https://timxsy.com/blog/

@@ -93,9 +93,9 @@ const dates = d => both(`${day(d)} || ${d.slice(0, 4)} 年 ${+d.slice(5, 7)} 月
 const title = p => both(p.title + (p.title_zh ? ' || ' + p.title_zh : '')), summary = p => both(p.summary + (p.summary_zh ? ' || ' + p.summary_zh : ''));
 const LABEL = { Original: 'Original || 原文', Code: 'Code || 代码', Paper: 'Paper || 论文', Data: 'Data || 数据', Models: 'Models || 模型' };
 const SWITCH = '<span class="bl-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button></span>';
-const split = v => (v || '').split(',').map(t => t.trim()).filter(Boolean);
+const split = v => (v || '').toLowerCase().split(',').map(t => t.trim()).filter(Boolean);
 // Tags sort the posts: "venue:" says where the work was accepted, "tags:" lists topics. Each links to the filtered list.
-const tag = (t, kind, list, count) => `<a class="bl-tag ${kind}" href="${list}#tag=${encodeURIComponent(slugify(t))}">${esc(t)}${count ? `<small>${count}</small>` : ''}</a>`;
+const tag = (t, kind, list, count) => `<a class="bl-tag ${kind}" data-tag="${slugify(t)}" href="${list}#tag=${encodeURIComponent(slugify(t))}">${esc(t)}${count ? `<small>${count}</small>` : ''}</a>`;
 const tags = (p, list) => split(p.venue).map(t => tag(t, 'venue', list)).join('') + split(p.tags).map(t => tag(t, 'topic', list)).join('');
 const slugs = p => [...split(p.venue), ...split(p.tags)].map(slugify).join(' ');
 const HOME = 'https://williamium3000.github.io/', PEOPLE = `${AUTHOR} | ${HOME}`, PLACES = 'University of California San Diego | ucsd_seal.png';
@@ -130,7 +130,7 @@ ${r.html}${r.tail}<section><h2 id="${p.slug}-citation" class="plain">${r.langs ?
 <nav class="bl-next" aria-label="Other posts">${newer ? `<a href="${href(newer)}"><small>${both('Newer || 下一篇')}</small>${title(newer)}</a>` : '<span></span>'}${older ? `<a href="${href(older)}"><small>${both('Older || 上一篇')}</small>${title(older)}</a>` : ''}</nav></article></div>`;
 }
 const filters = posts => { const row = (name, kind, key) => { const n = {}; posts.forEach(p => split(p[key]).forEach(t => { n[t] = (n[t] || 0) + 1; })); const ts = Object.keys(n).sort((a, b) => key === 'venue' ? b.slice(-4).localeCompare(a.slice(-4)) || a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)); return ts.length ? `<div><span>${both(name)}</span><div>${ts.map(t => tag(t, kind, '', n[t])).join('')}</div></div>` : ''; };
-  return `<nav class="bl-filter" aria-label="Filter posts by tag"><b>${both('Tags || 标签')}</b>${row('topic || 主题', 'topic', 'tags')}${row('venue || 会议', 'venue', 'venue')}</nav>`; };
+  return `<nav class="bl-filter" aria-label="Filter posts by tag"><b>${both('Tags || 标签')}</b>${row('topic || 主题', 'topic', 'tags')}${row('venue || 会议', 'venue', 'venue')}</nav><p class="bl-none" hidden>${both('No post matches these tags. || 没有符合这些标签的文章。')}</p>`; };
 const list = (posts, href) => `<div class="bi"><header class="bl-head">${SWITCH}<h1>${both('Blog || 博客')}</h1><p>${both('Things I made, learned and wondered about. || 做过的，学到的，还在琢磨的。')}</p></header>${filters(posts)}<div class="bl-list">${posts.map(p => `<div class="pv-post" data-tags="${slugs(p)}"><div><div class="pv-post-date">${dates(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${title(p)}</a></div><div class="pv-post-body">${summary(p)}</div><div class="bl-links"><a href="${href(p)}">${both('Read || 阅读')}</a>${links(p).map(l => `<a href="${esc(l.url)}">${both(LABEL[l.label] || l.label)}</a>`).join('')}</div><div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${thumb(p)}</a>` : ''}</div>`).join('')}</div></div>`;
 const footer = '<footer class="pv-footer"><div>© 2026 William Yijiang Li</div><div><a href="mailto:yijiangli@ucsd.edu">email</a><a href="https://x.com/Williamiumli">twitter</a><a href="https://github.com/williamium3000">github</a></div></footer>';
 const shell = (o) => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">${o.head}</head>

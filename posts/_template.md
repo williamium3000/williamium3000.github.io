@@ -2,8 +2,8 @@
 title: English title
 title_zh: 中文标题
 date: 2027-01-01
-venue: ICLR 2027
-tags: Topic one, Topic two
+venue: iclr27
+tags: agents, post-train
 authors: William Yijiang Li | https://williamium3000.github.io/; Second Author | https://example.com
 affiliations: University of California San Diego | ucsd_seal.png; Second University
 links: Paper | https://arxiv.org/abs/编号; Code | https://github.com/用户/仓库; Models | https://huggingface.co/用户
@@ -13,7 +13,7 @@ draft: true
 ---
 
 <!-- 上面的可选行，用不到就删掉：
-     venue 是中稿的会议或期刊，tags 是主题，两者都用来筛选文章。没中稿就删掉 venue。
+     venue 是中稿的会议或期刊，tags 是主题，两者都用来筛选文章，用小写和缩写。没中稿就删掉 venue。
      authors 和 affiliations 不写时，默认是你自己和 UCSD。单位的图标放在 images/ 里，要方形的。没有图标就只写名字。
      links 会变成带图标的按钮：Paper、Code、Models、Data、Original。BibTeX 会自动加上。
      写好后把 draft 那行删掉。 -->
