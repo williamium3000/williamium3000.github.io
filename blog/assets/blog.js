@@ -56,7 +56,7 @@
     body.classList.toggle('zh', l === 'zh');
     $$('.bl-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   };
-  setLang(store('blogLang') === 'zh' ? 'zh' : 'en');
+  if ($$('.bl-lang').length) setLang(store('blogLang') === 'zh' ? 'zh' : 'en');
   $$('.bl-lang button').forEach(
     b =>
       (b.onclick = () => {

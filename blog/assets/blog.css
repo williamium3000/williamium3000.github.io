@@ -728,7 +728,7 @@ body:not(.light-mode) .bl-x .like {
   max-width: none;
 }
 .bl-view:not(:has(.bl-page)),
-.pv-main > .bi:not(.bl-page) {
+.pv-main > .bl-index {
   max-width: var(--pv-width);
   margin-inline: auto;
 }
@@ -737,7 +737,7 @@ body:not(.light-mode) .bl-x .like {
   margin-inline: auto;
 }
 .bl-view:not([hidden]):not(:has(.bl-page)) ~ .pv-footer,
-.pv-main > .bi:not(.bl-page) ~ .pv-footer {
+.pv-main > .bl-index ~ .pv-footer {
   max-width: var(--pv-width);
 }
 .bl-page {

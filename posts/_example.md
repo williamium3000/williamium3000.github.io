@@ -8,7 +8,7 @@ authors: William Yijiang Li | https://williamium3000.github.io/; Second Author
 affiliations: University of California San Diego | ucsd_seal.png; Second University
 links: Paper | https://arxiv.org/abs/2006.11239; Code | https://github.com/williamium3000
 summary: One sentence in English, shown under the title and in the list.
-summary_zh: 一句中文简介，显示在标题下面和列表里。
+summary_zh: 一句中文简介，显示在标题下面。
 thumb: generative-taxonomy.svg
 draft: true
 ---

@@ -336,7 +336,7 @@ ${r.html}${r.tail}<section><h2 id="${p.slug}-citation" class="plain">${r.langs ?
 <div class="bl-btns"><a href="${esc(share)}">${both('Share on X || 分享到 X')}</a><a href="${back}">${both('More posts || 更多文章')}</a><a href="#${p.slug}" class="bl-top">${both('Back to top || 回到顶部')}</a></div></article></div>`;
 }
 const filters = posts => {
-  const row = (name, kind, key) => {
+  const row = (kind, key) => {
     const n = {};
     posts.forEach(p =>
       split(p[key]).forEach(t => {
@@ -349,23 +349,24 @@ const filters = posts => {
         : n[b] - n[a] || a.localeCompare(b),
     );
     return ts.length
-      ? `<div><span>${both(name)}</span><div>${ts.map(t => tag(t, kind, '', n[t])).join('')}</div></div>`
+      ? `<div><span>${kind}</span><div>${ts.map(t => tag(t, kind, '', n[t])).join('')}</div></div>`
       : '';
   };
-  return `<nav class="bl-filter" aria-label="Filter posts by tag"><b>${both('Tags || 标签')}</b>${row('topic || 主题', 'topic', 'tags')}${row('venue || 会议', 'venue', 'venue')}</nav><p class="bl-none" hidden>${both('No post matches these tags. || 没有符合这些标签的文章。')}</p>`;
+  return `<nav class="bl-filter" aria-label="Filter posts by tag"><b>Tags</b>${row('topic', 'tags')}${row('venue', 'venue')}</nav><p class="bl-none" hidden>No post matches these tags.</p>`;
 };
-const TAGLINE = 'Things I made, learned and wondered about. || 做过的，学到的，还在琢磨的。';
+const TAGLINE = 'Things I made, learned and wondered about.';
 const linkRow = p =>
   p.links
     ? `<div class="bl-links">${links(p)
-        .map(l => `<a href="${esc(l.url)}">${both(LABEL[l.label] || l.label)}</a>`)
+        .map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`)
         .join('')}</div>`
     : '';
+// The list is in English only; the posts carry both languages.
 const list = (posts, href) =>
-  `<div class="bi"><header class="bl-head">${SWITCH}<h1>${both('Blog || 博客')}</h1><p>${both(TAGLINE)}</p></header>${filters(posts)}<div class="bl-list">${posts
+  `<div class="bl-index"><header class="bl-head"><h1>Blog</h1><p>${TAGLINE}</p></header>${filters(posts)}<div class="bl-list">${posts
     .map(
       p =>
-        `<div class="pv-post" data-tags="${slugs(p)}"><div><div class="pv-post-date">${dates(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${title(p)}</a></div><div class="pv-post-body">${summary(p)}</div>${linkRow(p)}<div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${picture(p.thumb, '')}</a>` : ''}</div>`,
+        `<div class="pv-post" data-tags="${slugs(p)}"><div><div class="pv-post-date">${day(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${esc(p.title)}</a></div><div class="pv-post-body">${esc(p.summary)}</div>${linkRow(p)}<div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${picture(p.thumb, '')}</a>` : ''}</div>`,
     )
     .join('')}</div></div>`;
 const footer = `<footer class="pv-footer"><div>© ${new Date().getFullYear()} William Yijiang Li</div><div><a href="mailto:yijiangli@ucsd.edu">email</a><a href="https://x.com/Williamiumli">twitter</a><a href="https://github.com/williamium3000">github</a></div></footer>`;
@@ -448,7 +449,7 @@ if (preview) {
     path.join(root, 'blog/index.html'),
     shell({
       title: 'Blog · William Yijiang Li',
-      desc: TAGLINE.split(' || ')[0],
+      desc: TAGLINE,
       home: '/',
       blog: './',
       main: list(posts, p => p.slug + '/'),
