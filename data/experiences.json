@@ -6,7 +6,7 @@
       "title": "Ph.D. in Machine Learning and Data Science",
       "organization": "University of California San Diego",
       "duration": "2024 - Present",
-      "description": "Jacobs Fellowship. GPA 3.94 / 4.0.",
+      "description": "GPA 3.94 / 4.0. Jacobs Fellowship; Qualcomm Innovation Fellowship Finalist.",
       "link": "https://ucsd.edu/",
       "department": "Electrical and Computer Engineering"
     },
@@ -27,7 +27,7 @@
     "position00.txt": {
       "title": "Research Scientist Intern",
       "organization": "Waymo AI Foundation",
-      "duration": "Jun 2026 - Oct 2026",
+      "duration": "Jun 2026 - Sep 2026",
       "description": "Vision language model pretraining and generalization; distillation for efficient mixture-of-experts (MoE)."
     },
     "position0a.txt": {
@@ -127,7 +127,7 @@
       "duration": "2024"
     },
     "activity0a.txt": {
-      "title": "Co-organizer",
+      "title": "Lead Organizer",
       "department": "2nd Workshop on Efficient Reasoning (ER)",
       "department_link": "https://wdlctc.github.io/efficient-reasoning-2026/",
       "organization": "COLM 2026",
