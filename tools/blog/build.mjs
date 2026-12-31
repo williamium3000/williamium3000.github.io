@@ -118,7 +118,7 @@ function article(p, r, base, href, back, all) {
   const src = p.source && pair(p.source), url = `${SITE}/blog/${p.slug}/`, i = all.indexOf(p), newer = all[i - 1], older = all[i + 1];
   const bib = `@misc{li${p.date.slice(0, 4)}${slugify(p.title).split('-').filter(w => w.length > 3)[0] || 'post'},\n  title  = {${p.title}},\n  author = {Li, William Yijiang},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
-  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side.length ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}</summary><div class="bl-deck"><div class="bl-track">${r.side.join('')}</div>${r.side.length > 1 ? '<div class="bl-turn"><button type="button" aria-label="Previous post">‹</button><span></span><button type="button" aria-label="Next post">›</button></div>' : ''}</div></details>` : ''}</aside>
+  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side.length ? `<details class="bl-xs" open><summary>${both('Posts || 帖子')}${r.side.length > 1 ? ` ${r.side.length}` : ''}</summary><div class="bl-stack">${r.side.join('')}</div></details>` : ''}</aside>
 <article class="bl-post"><header>${r.langs ? SWITCH : ''}<div class="bl-tags">${tags(p, back === '#blog' ? '' : back)}</div>
 <h1>${title(p)}</h1><p class="bl-dek">${summary(p)}</p>
 <div class="bl-authors">${people(p)}</div><div class="bl-places">${places(p, base)}</div>

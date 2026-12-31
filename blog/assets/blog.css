@@ -69,11 +69,7 @@ body:not(.zh) .lang[lang=zh],body.zh .bi .lang[lang=en],.pv-main .lang[lang=zh]:
 .bl-page{display:grid;grid-template-columns:minmax(0,680px);justify-content:center}.bl-post{container-type:inline-size}
 .bl-side summary{cursor:pointer;font:600 14px var(--pv-sans)}.bl-toc{margin:0}.bl-toc li:not(.sub){border-bottom:1px solid var(--pv-rule);padding:8px 0}.bl-toc li.sub{padding:5px 0 5px 12px}
 @media(min-width:820px){.plain-view{--rail:138px}}@media(min-width:1200px){.plain-view{--rail:200px}}
-.bl-deck{display:flex;flex-direction:column}
-.bl-track{flex:none;display:flex;align-items:flex-start;gap:16px;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .2s}.bl-track.free{scroll-snap-type:none}
-.bl-track .bl-x{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.bl-turn{order:-1;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;font:13px var(--pv-mono);color:var(--pv-muted)}.bl-turn button{border:0;background:none;color:var(--pv-ink);cursor:pointer;width:36px;height:36px;font:20px/1 var(--pv-sans)}.bl-turn button:disabled{opacity:.25;cursor:default}
-.bl-track:has(+.bl-turn){cursor:grab;user-select:none}.bl-track:has(+.bl-turn):active{cursor:grabbing}.bl-track:has(+.bl-turn) .foot a::after{cursor:inherit}
+.bl-stack{display:grid;gap:16px}
 @media(min-width:480px){
 .plain-view.active{padding-left:var(--rail)}.pv-aside,.pv-aside:hover{position:fixed;width:var(--rail);height:100vh;height:100dvh;padding:44px 0 24px 16px;border:0;border-right:1px solid var(--pv-rule);box-shadow:none;overflow:hidden auto}
 .pv-block{display:block;margin:0 0 26px}.pv-block-label{margin-bottom:9px}.pv-block a{padding:5px 0}.pv-main{padding:40px 20px 80px}}
@@ -82,9 +78,11 @@ body:not(.zh) .lang[lang=zh],body.zh .bi .lang[lang=en],.pv-main .lang[lang=zh]:
 .bl-side{position:sticky;top:0;z-index:4;display:flex;gap:8px;background:var(--pv-bg);border-bottom:1px solid var(--pv-rule);padding:8px 0;margin-bottom:24px}
 .bl-side summary{list-style:none;border:1px solid var(--pv-rule);border-radius:4px;padding:8px 12px;white-space:nowrap}.bl-side summary::-webkit-details-marker{display:none}.bl-side summary::after{content:'▾';margin-left:8px;color:var(--pv-soft)}.bl-side details[open]>summary,.bl-side summary:hover{color:var(--pv-accent);border-color:var(--pv-accent)}
 .bl-side details[open]>:not(summary){position:absolute;left:0;right:0;top:100%;background:var(--pv-bg);border:1px solid var(--pv-rule);border-top:0;box-shadow:0 12px 24px rgba(0,0,0,.12);padding:8px 16px 16px;max-height:65vh;overflow-y:auto}
-.bl-xs>div{padding-top:8px!important}.bl-turn button{width:44px;height:44px}.pv-main:has(.bl-page:not([hidden] *)){padding-top:0}.bl-post h2,.bl-post h3,.bl-refs li{scroll-margin-top:76px!important}}
+.bl-side .bl-stack{padding-top:16px}.pv-main:has(.bl-page:not([hidden] *)){padding-top:0}.bl-post h2,.bl-post h3,.bl-refs li{scroll-margin-top:76px!important}}
 @media(min-width:820px){.pv-main{padding:48px clamp(20px,2.6vw,32px) 90px}.bl-page{grid-template-columns:minmax(0,680px) clamp(192px,21vw,260px);column-gap:clamp(20px,3vw,44px)}.bl-post{grid-area:1/1}
-.bl-side{grid-area:1/2;position:sticky;top:48px;align-self:start;margin-top:40px;max-height:calc(100vh - 72px);overflow-y:auto}.bl-side summary{display:none}.bl-deck{margin-top:18px}}
+.bl-side{grid-area:1/2;position:sticky;top:48px;align-self:start;margin-top:40px;max-height:calc(100vh - 112px);display:flex;flex-direction:column;gap:24px}.bl-side summary{display:none}
+/* The contents stay put and the cards scroll under them. */
+.bl-side details{overflow-y:auto;scrollbar-width:thin}.bl-toc:not(:last-child){flex:none;max-height:45vh}}
 @media(max-width:479px){.pv-aside,.pv-aside:hover{position:sticky;top:0;z-index:10;width:100%;height:48px;padding:0 16px;display:flex;align-items:center;gap:16px;overflow:hidden}.pv-sigil,.pv-block-label{display:none}
 .pv-block{display:flex;gap:16px;margin:0}.pv-block:nth-of-type(2){flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.pv-block a{padding:14px 0;flex:none}.pv-aside .control-btn.pv-ctl{width:auto;padding:12px 0}.pv-block a.current{order:-1}
 .pv-main{padding:28px 20px 70px}.bl-side{top:48px}.bl-post h2,.bl-post h3,.bl-refs li{scroll-margin-top:124px!important}}
