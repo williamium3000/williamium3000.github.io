@@ -18,12 +18,20 @@
   setLang(store('blogLang') === 'zh' ? 'zh' : 'en');
   $$('.bl-lang button').forEach(b => b.onclick = () => { store('blogLang', b.dataset.lang); setLang(b.dataset.lang); });
 
+  // Contents: open at the side on wide screens, folded on narrow ones.
+  const wide = matchMedia('(min-width:1080px)'), fold = () => $$('.bl-toc').forEach(d => { d.open = wide.matches; }); wide.addEventListener('change', fold); fold();
   // The preview puts every post on one page and shows one at a time.
   const views = $$('.bl-view');
   if (views.length) { const go = () => { const id = decodeURIComponent(location.hash.slice(1)), el = id ? document.getElementById(id) : null, v = el?.closest('.bl-view') || views[0]; views.forEach(x => x.hidden = x !== v); if (el && el !== v) el.scrollIntoView(); else scrollTo(0, 0); redraw.forEach(f => f()); }; addEventListener('hashchange', go); go(); }
 
-  const mark = () => { const hs = $$('.bl-post h2').filter(h => h.offsetParent); const cur = hs.filter(h => h.getBoundingClientRect().top < 140).pop() || hs[0]; $$('.bl-toc a').forEach(a => a.classList.toggle('on', !!cur && decodeURIComponent(a.hash.slice(1)) === cur.id)); };
+  const mark = () => { const hs = $$('.bl-post h2, .bl-post h3').filter(h => h.offsetParent); const cur = hs.filter(h => h.getBoundingClientRect().top < 140).pop() || hs[0]; $$('.bl-toc a').forEach(a => a.classList.toggle('on', !!cur && decodeURIComponent(a.hash.slice(1)) === cur.id)); let top; $$('.bl-toc li').filter(l => l.offsetParent || l.classList.contains('sub')).forEach(l => { if (!l.classList.contains('sub')) { top = l; l.classList.remove('open'); } else if (top?.lang === l.lang) l.top = top; }); $$('.bl-toc li').forEach(l => { const on = l.querySelector('.on'); if (on) { const t = l.top || l; t.classList.add('open'); } }); $$('.bl-toc li.sub').forEach(l => l.classList.toggle('show', !wide.matches || !!l.top?.classList.contains('open'))); };
   addEventListener('scroll', mark, { passive: true }); mark();
+
+  $$('.bl-toc a').forEach(a => a.addEventListener('click', () => { if (!wide.matches) a.closest('details').open = false; }));
+  $$('.bl-copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.nextElementSibling.innerText); b.textContent = 'Copied'; } catch { const r = document.createRange(); r.selectNodeContents(b.nextElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); });
+  $$('.bl-top').forEach(a => a.onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  $$('.bl-refs').forEach(s => { const n = $$('li', s).length; if (n < 3) return; s.classList.add('short'); const b = document.createElement('button'); b.type = 'button'; b.className = 'bl-more'; b.textContent = `Show all ${n} references`; b.onclick = () => { s.classList.remove('short'); b.remove(); }; s.append(b); });
+  addEventListener('click', e => { const a = e.target.closest('.bl-cite > a'); if (a) { const s = document.querySelector(a.getAttribute('href'))?.closest('.bl-refs'); s?.classList.remove('short'); s?.querySelector('.bl-more')?.remove(); } }, true);
 
   const si = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : Math.round(n / 1e6) + 'M';
   const widgets = {
@@ -46,9 +54,34 @@
       const draw = () => { const w = +inp.value, share = p * w / (p * w + 1 - p); rate.forEach((d, i) => { const r = i > 1 ? w : 1; d.children[0].textContent = r + '×'; d.children[1].style.height = r * 13 + 'px'; }); const n = Math.round(share * cells); sq.forEach((s, i) => s.classList.toggle('on', order[i] < n)); el.querySelector('.bl-say').textContent = `At ${w}×, ${(share * 100).toFixed(1)}% of training goes to the late steps.`; };
       inp.oninput = draw; return draw;
     },
+    // Any CSV in a "::: chart line" block. First column is x, the rest are lines.
+    line(el, fig) {
+      const { x: xl, y: yl, rows } = JSON.parse(fig.querySelector('script').textContent), names = rows[0].slice(1), data = rows.slice(1), all = data.flatMap(r => r.slice(1).map(Number)), lo0 = Math.min(...all), hi0 = Math.max(...all), raw = (hi0 - (lo0 / hi0 < .3 ? 0 : lo0)) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw), lo = lo0 / hi0 < .3 ? 0 : Math.floor(lo0 / step) * step, nt = Math.ceil((hi0 - lo) / step - 1e-9), hi = lo + nt * step;
+      el.innerHTML = `<div class="bl-top-row"><div class="bl-legend"></div><button type="button" aria-pressed="false">Table</button></div><div class="plot"><div class="bl-axis"></div><svg role="img" aria-label="${fig.querySelector('.bl-ft')?.innerText || 'Chart'}"></svg><div class="bl-hover" hidden></div></div><div class="bl-table" hidden><table></table></div>`;
+      const svg = el.querySelector('svg'), hov = el.querySelector('.bl-hover'), leg = el.querySelector('.bl-legend'), tb = el.querySelector('table'), btn = el.querySelector('button');
+      const cell = (t, v) => { const c = document.createElement(t); c.textContent = v; return c; }; rows.forEach((r, i) => { const tr = document.createElement('tr'); r.forEach(v => tr.append(cell(i ? 'td' : 'th', v))); tb.append(tr); });
+      names.forEach((n, i) => { const s = cell('span', n); s.className = 'k' + i; leg.append(s); });
+      const styles = () => [[css('--pv-soft'), ''], [css('--pv-ink'), '5 4'], [css('--pv-accent'), '']];
+      let at = -1, W = 600; const H = 280, l = 58, r = 14, tp = 12, bt = 50, X = i => l + (W - l - r) * i / (data.length - 1), Y = v => tp + (H - tp - bt) * (1 - (v - lo) / (hi - lo));
+      const draw = () => { const w = svg.parentElement.clientWidth; if (!w) return; W = w; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const st = styles(), rule = css('--pv-rule'), dp = hi < 1 ? 3 : 0, every = Math.ceil(data.length * 56 / (W - l - r));
+        svg.innerHTML = Array.from({ length: nt + 1 }, (_, k) => { const v = lo + k * step; return `<path d="M${l} ${Y(v)}H${W - r}" stroke="${rule}"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(dp)}</text>`; }).join('') + data.map((d, i) => i % every ? '' : `<text x="${X(i)}" y="${H - 28}" text-anchor="middle"></text>`).join('') + `<text class="xl" x="${(l + W) / 2}" y="${H - 6}" text-anchor="middle"></text>` + (at >= 0 ? `<path d="M${X(at)} ${tp}V${H - bt}" stroke="${st[1][0]}" stroke-dasharray="2 3"/>` : '') + names.map((_, j) => `<path d="${data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(+d[j + 1]).toFixed(1)}`).join('')}" fill="none" stroke="${st[j % 3][0]}" stroke-width="2.2" stroke-dasharray="${st[j % 3][1]}"/>` + data.map((d, i) => `<circle cx="${X(i)}" cy="${Y(+d[j + 1])}" r="${i === at ? 5 : 2.6}" fill="${st[j % 3][0]}"/>`).join('')).join('');
+        const ts = $$('text[y="' + (H - 28) + '"]', svg); data.filter((_, i) => !(i % every)).forEach((d, i) => { ts[i].textContent = d[0]; }); svg.querySelector('.xl').textContent = xl; el.querySelector('.bl-axis').textContent = yl; };
+      const move = e => { const b = svg.getBoundingClientRect(); at = Math.max(0, Math.min(data.length - 1, Math.round((e.clientX - b.left - l) / (W - l - r) * (data.length - 1)))); draw(); hov.hidden = false; hov.replaceChildren(cell('b', data[at][0]), ...names.map((n, j) => cell('div', `${n}: ${data[at][j + 1]}`))); hov.style.left = Math.max(0, Math.min(W - 140, X(at) > W / 2 ? X(at) - 150 : X(at) + 12)) + 'px'; };
+      svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', () => { at = -1; hov.hidden = true; draw(); });
+      btn.onclick = () => { const t = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', t); btn.textContent = t ? 'Chart' : 'Table'; el.querySelector('.plot').hidden = t; el.querySelector('.bl-table').hidden = !t; if (!t) draw(); };
+      return draw;
+    },
+    judge(el) {
+      const checks = ['A door', 'Two windows', 'A chimney', 'Sun in the sky'], n = 24, r = (i, k) => { const s = Math.sin(i * 12.99 + k * 78.2) * 43758.5; return s - Math.floor(s); }, pass = i => checks.map((_, k) => r(i + 1, k) < [.85, .7, .62, .75][k]), on = [true, true, false, false]; let sel = 1;
+      const house = p => `<svg viewBox="0 0 60 46" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${p[3] ? '<circle cx="51" cy="8" r="4.5" fill="var(--pv-accent)" stroke="none"/>' : ''}${p[2] ? '<path d="M37 16V6h6v14"/>' : ''}<path d="M12 23L30 8l18 15M15 21v21h30V21"/>${p[0] ? '<path d="M26 42V30h8v12"/>' : ''}<path d="M19 25h6v6h-6z"/>${p[1] ? '<path d="M35 25h6v6h-6z"/>' : ''}</svg>`;
+      el.innerHTML = `<div class="bl-checks">${checks.map(c => `<button type="button">${c} <small></small></button>`).join('')}</div><p class="bl-say" aria-live="polite"></p><div class="bl-judge"><div class="bl-houses">${Array.from({ length: n }, (_, i) => `<button type="button" aria-label="Drawing ${i + 1}">${house(pass(i))}</button>`).join('')}</div><div class="bl-verdict"></div></div>`;
+      const cb = $$('.bl-checks button', el), hs = $$('.bl-houses button', el), v = el.querySelector('.bl-verdict');
+      const draw = () => { const ok = i => pass(i).every((p, k) => p || !on[k]), kept = hs.filter((_, i) => ok(i)).length; cb.forEach((b, k) => { b.setAttribute('aria-pressed', on[k]); b.querySelector('small').textContent = hs.filter((_, i) => pass(i)[k]).length; }); hs.forEach((h, i) => { h.classList.toggle('kept', ok(i)); h.setAttribute('aria-pressed', i === sel); }); el.querySelector('.bl-say').textContent = `${kept} of ${n} kept.` + (kept ? ` For 100 good drawings you would need about ${Math.round(100 * n / kept)}.` : ''); const p = pass(sel); v.innerHTML = house(p) + `<b>Drawing ${sel + 1}: ${ok(sel) ? 'kept' : 'rejected'}</b><ul>${checks.map((c, k) => `<li class="${p[k] ? '' : 'no'}${on[k] ? '' : ' off'}">${p[k] ? '✓' : '✕'} ${c}</li>`).join('')}</ul>`; };
+      cb.forEach((b, k) => b.onclick = () => { on[k] = !on[k]; draw(); }); hs.forEach((h, i) => h.onclick = () => { sel = i; draw(); }); return draw;
+    },
     film(el) {
-      const ch = ['Runs', 'Bottleneck', 'Resample', 'Same budget'], L = 4, T = ch.length * L;
-      el.innerHTML = `<canvas role="img" aria-label="Dots move through four stages; few pass the second. Dots beyond it are then copied."></canvas><div class="bl-row"><button type="button" class="pp">Pause</button><input type="range" min="0" max="${T}" step=".01" value="0" aria-label="Position"></div><div class="bl-chapters">${ch.map(c => `<button type="button">${c}</button>`).join('')}</div>`;
+      const ch = ['Runs', 'Bottleneck', 'Resample', 'Same budget'], L = 4, T = ch.length * L, more = ['Past runs, laid out by stage.', 'The first stage few runs reach.', 'Late steps are drawn more often.', 'Early steps make room for them.'];
+      el.innerHTML = `<canvas role="img" aria-label="Dots move through four stages; few pass the second. Dots beyond it are then copied."></canvas><div class="bl-row"><button type="button" class="pp">Pause</button><input type="range" min="0" max="${T}" step=".01" value="0" aria-label="Position"></div><div class="bl-chapters">${ch.map((c, i) => `<button type="button"><small>${i + 1}</small><b>${c}</b><span>${more[i]}</span><i></i></button>`).join('')}</div>`;
       const cv = el.querySelector('canvas'), g = cv.getContext('2d'), inp = el.querySelector('input'), pp = el.querySelector('.pp'), cb = $$('.bl-chapters button', el);
       const text = ['Every run starts at the first stage.', 'Few get past the second. That is the bottleneck.', 'Copy the steps after it, several times over.', 'Trim the rest, so the total stays the same.'];
       const N = 60, rnd = i => { const s = Math.sin(i * 91.7) * 9999; return s - Math.floor(s); };
@@ -66,12 +99,12 @@
           for (let s = 0; s <= end; s++) { const p = ease((t - rnd(i) * .8 - s * .65) / .6); if (!p) continue; const x = (s + .14 + .72 * rnd(i + s * 71)) * col, x0 = x - col * .5; const late = s > 1, cut = cutSet.has(i * 9 + s);
             dot(x0 + (x - x0) * p, y, late && b > .5 ? acc : mut, p * (cut ? 1 - r4 : 1));
             if (late) for (let k = 1; k < 5; k++) { const yy = top + 10 + (h - 20) * rnd(i * 13 + k * 7 + s), xx = (s + .14 + .72 * rnd(i * 5 + k * 31 + s)) * col; dot(x + (xx - x) * r3, y + (yy - y) * r3, acc, r3 ? .85 : 0); } } }
-        g.globalAlpha = 1; inp.value = t; cb.forEach((x, i) => x.setAttribute('aria-pressed', i === c)); };
+        g.globalAlpha = 1; inp.value = t; cb.forEach((x, i) => { x.setAttribute('aria-pressed', i === c); x.lastChild.style.width = (i === c ? (t % L) / L : 0) * 100 + '%'; }); };
       const tick = n => { if (playing && seen) { t = (t + Math.min(.1, (n - last) / 1000)) % T; draw(); } last = n; requestAnimationFrame(tick); };
       const play = p => { playing = p; pp.textContent = p ? 'Pause' : 'Play'; }; play(playing); if (calm) t = T - .01;
       pp.onclick = () => play(!playing); inp.oninput = () => { play(false); t = Math.min(+inp.value, T - .01); draw(); }; cb.forEach((x, i) => x.onclick = () => { t = i * L; play(!calm); if (calm) t += L - .1; draw(); });
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(cv); requestAnimationFrame(tick); return draw;
     }
   };
-  $$('[data-widget]').forEach(f => { const w = widgets[f.dataset.widget]; if (!w) { console.error('No figure named', f.dataset.widget); return; } const d = w(f.querySelector('.bl-stage')); redraw.push(d); new ResizeObserver(d).observe(f); d(); });
+  $$('[data-widget]').forEach(f => { const w = widgets[f.dataset.widget]; if (!w) { console.error('No figure named', f.dataset.widget); return; } const d = w(f.querySelector('.bl-stage'), f); redraw.push(d); new ResizeObserver(d).observe(f); d(); });
 })();

@@ -19,46 +19,76 @@ function parse(file) {
   for (const k of ['title', 'date', 'summary']) if (!meta[k]) throw new Error(`${file}: missing ${k}`);
   return { slug: path.basename(file, '.md'), body: m[2], ...meta };
 }
+const SITE = 'https://williamium3000.github.io', AUTHOR = 'William Yijiang Li';
+// "English || 中文" gives both languages wherever text is shown.
+const both = (s, f = esc) => { const [en, zh] = String(s).split('||').map(x => f(x.trim())); return zh ? `<span class="lang" lang="en">${en}</span><span class="lang" lang="zh">${zh}</span>` : en; };
+const KEYS = 'image|likes|title|sub|source|x|y|url|kicker|goal|date';
+function fields(body) { const o = {}, rest = []; for (const l of body.split('\n')) { const m = l.match(new RegExp(`^(${KEYS}): (.*)$`)); m && !rest.join('').trim() ? o[m[1]] = m[2] : rest.push(l); } o.text = rest.join('\n').trim(); return o; }
+
 function render(post, base) {
   const toc = [], md = new MarkdownIt({ html: true, linkify: true, typographer: true }).use(km.default || km);
-  let lang = '';
+  let lang = '', fig = 0; const count = {}, refs = {}, order = [];
   md.core.ruler.push('ids', st => st.tokens.forEach((t, i) => {
-    if (t.type !== 'heading_open' || t.tag !== 'h2') return;
-    const text = st.tokens[i + 1].content, id = [post.slug, lang, slugify(text)].filter(Boolean).join('-');
-    t.attrSet('id', id); toc.push({ id, text, lang });
+    if (t.type !== 'heading_open' || !/h[23]/.test(t.tag)) return;
+    const c = count[lang] ||= [0, 0]; t.tag === 'h2' ? (c[0]++, c[1] = 0) : c[1]++;
+    const text = st.tokens[i + 1].content, k = t.tag === 'h2' ? `${c[0]}` : c.join('.'), id = [post.slug, lang, slugify(text)].filter(Boolean).join('-');
+    t.attrSet('id', id); t.attrSet('data-k', k); toc.push({ id, text, lang, k, sub: t.tag === 'h3' });
   }));
-  // "English || 中文" in a caption gives both languages.
-  const cap = b => { const [en, zh] = b.trim().split('||').map(x => md.renderInline(x.trim())); return zh ? `<span class="lang" lang="en">${en}</span><span class="lang" lang="zh">${zh}</span>` : en; };
-  const parts = post.body.split(/^::: *(\w+)(?: +([\w-]+))? *\n([\s\S]*?)^:::[ ]*$/m);
-  let html = '', langs = false;
-  for (let i = 0; i < parts.length; i += 4) {
-    lang = ''; html += md.render(parts[i]);
-    const [kind, name, body] = parts.slice(i + 1, i + 4);
-    if (!kind) continue;
-    if (kind === 'en' || kind === 'zh') { lang = kind; langs = true; html += `<div class="lang" lang="${kind}">${md.render(body)}</div>`; }
-    else if (kind === 'video') { const v = `${base}assets/${name}`; html += `<figure><video class="bl-video" muted loop playsinline controls preload="metadata" data-base="${v}" aria-label="${esc(body.split('||')[0].trim())}"></video><figcaption>${cap(body)}</figcaption></figure>`; }
-    else if (kind === 'widget') html += `<figure class="bl-widget" data-widget="${name}"><div class="bl-stage"></div><figcaption>${cap(body)}</figcaption></figure>`;
+  md.renderer.rules.fence = (ts, i) => `<div class="bl-code"><button type="button" class="bl-copy">Copy</button><pre><code>${esc(ts[i].content)}</code></pre></div>`;
+  md.renderer.rules.table_open = () => '<div class="bl-table"><table>'; md.renderer.rules.table_close = () => '</table></div>';
+  const blocks = post.body.split(/^::: *(\w+)(?: +([\w-]+))? *\n([\s\S]*?)^:::[ ]*$/m);
+  for (let i = 1; i < blocks.length; i += 4) if (blocks[i] === 'refs') for (const l of blocks[i + 2].trim().split('\n')) { const j = l.indexOf(':'); refs[l.slice(0, j).trim()] = md.renderInline(l.slice(j + 1).trim()); order.push(l.slice(0, j).trim()); }
+  const cite = h => h.replace(/\[@([\w-]+)\]/g, (m, k) => { const n = order.indexOf(k) + 1; if (!n) throw new Error(`${post.slug}: no reference "${k}"`); return `<span class="bl-cite"><a href="#${post.slug}-ref-${n}">[${n}]</a><span class="bl-tip" role="note">${refs[k]}</span></span>`; });
+  const inl = s => both(s, x => cite(md.renderInline(x)));
+  const frame = (o, inner, attr) => `<figure ${attr}>${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}${inner}${o.source ? `<div class="bl-src">Source: ${esc(o.source)}</div>` : ''}<figcaption><b>${both(`Figure ${++fig}. || 图 ${fig}。`)}</b> ${inl(o.text)}</figcaption></figure>`;
+  let html = '', side = '', tail = '', langs = false;
+  for (let i = 0; i < blocks.length; i += 4) {
+    lang = ''; html += cite(md.render(blocks[i]));
+    const [kind, name, body] = blocks.slice(i + 1, i + 4); if (!kind) continue;
+    const o = fields(body);
+    if (kind === 'en' || kind === 'zh') { lang = kind; langs = true; html += `<div class="lang" lang="${kind}">${cite(md.render(body))}</div>`; }
+    else if (kind === 'video') html += frame(o, `<video class="bl-video" muted loop playsinline controls preload="metadata" data-base="${base}assets/${name}" aria-label="${esc(o.text.split('||')[0].trim())}"></video>`, '');
+    else if (kind === 'widget') html += frame(o, '<div class="bl-stage"></div>', `class="bl-widget" data-widget="${name}"`);
+    else if (kind === 'chart') { const [head, csv] = body.split(/^---$/m), f = fields(head); html += frame(f, `<div class="bl-stage"></div><script type="application/json">${JSON.stringify({ x: f.x, y: f.y, rows: csv.trim().split('\n').map(r => r.split(',')) })}</script>`, `class="bl-widget" data-widget="${name}"`); }
+    else if (kind === 'trace') html += `<div class="bl-trace">${o.title ? `<div class="bl-ft">${both(o.title)}</div>` : ''}${o.sub ? `<div class="bl-fs">${both(o.sub)}</div>` : ''}<div class="bl-tr">${o.goal ? `<p class="goal">${esc(o.goal)}</p>` : ''}${o.text.split('\n').map(l => l[0] === '>' ? `<p class="call">${esc(l.slice(1).trim())}</p>` : l[0] === '!' ? `<p class="fail">${esc(l.slice(1).trim())}</p>` : `<p class="out">${esc(l)}</p>`).join('')}</div></div>`;
+    else if (kind === 'card') html += `<a class="bl-card" href="${esc(o.url)}"><small>${both(o.kicker || '')}</small><b>${both(o.title)}</b><span>${both(o.text)}</span></a>`;
+    else if (kind === 'post') side += `<div class="bl-x"><div class="who"><img src="${base}${base ? '../images' : 'assets'}/profile.png" alt="" width="36" height="36"><div><b>${AUTHOR}</b><small>@Williamiumli${o.date ? ' · ' + esc(o.date) : ''}</small></div><span aria-hidden="true">𝕏</span></div><p>${inl(o.text)}</p>${o.image ? `<div class="pic">${o.image.endsWith('.svg') ? fs.readFileSync(path.join(root, 'blog/assets', o.image), 'utf8') : `<img src="${base}assets/${esc(o.image)}" alt="">`}</div>` : ''}<div class="foot"><span>${o.likes ? '♥ ' + esc(o.likes) : o.url ? '' : 'Sample card'}</span><a href="${esc(o.url || 'https://x.com/Williamiumli')}">${o.url ? 'View on X' : 'Profile on X'} ↗</a></div></div>`;
+    else if (kind === 'refs') tail = `<section class="bl-refs"><h2 id="${post.slug}-references" class="plain">${langs ? both("References || 参考文献") : "References"}</h2><ol>${order.map((k, n) => `<li id="${post.slug}-ref-${n + 1}">${refs[k]}</li>`).join('')}</ol></section>`;
     else throw new Error(`${post.slug}: unknown block "${kind}"`);
   }
-  const words = post.body.replace(/[\u4e00-\u9fff]/g, '').split(/\s+/).length;
-  return { html, toc, langs, minutes: Math.max(1, Math.round(words / 220)) };
+  if (tail) toc.push({ id: post.slug + '-references', text: langs ? 'References || 参考文献' : 'References', lang: '', k: '' });
+  toc.push({ id: post.slug + '-citation', text: langs ? 'Citation || 引用' : 'Citation', lang: '', k: '' });
+  const words = post.body.replace(/^---[\s\S]*?^:::/gm, '').replace(/[\u4e00-\u9fff]/g, '').split(/\s+/).length;
+  return { html, side, tail, toc, langs, minutes: Math.max(1, Math.round(words / 220)) };
 }
-const li = t => `<li${t.lang ? ` class="lang" lang="${t.lang}"` : ''}><a href="#${t.id}">${esc(t.text)}</a></li>`;
-function article(p, r, back) {
-  const src = p.source && pair(p.source);
-  const h1 = p.title_zh ? `<span class="lang" lang="en">${esc(p.title)}</span><span class="lang" lang="zh">${esc(p.title_zh)}</span>` : esc(p.title);
-  return `<nav class="bl-toc" aria-label="Contents"><ol>${r.toc.map(li).join('')}</ol></nav>
-<article class="bl-post"><header><p class="bl-meta"><a href="${back}">blog</a> · <time>${p.date}</time> · ${r.minutes} min${r.langs ? ' <span class="bl-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button></span>' : ''}</p>
-<h1>${h1}</h1>${src ? `<p class="bl-source">Layout and effects modelled on <a href="${src.url}">${esc(src.label)}</a>. The text, drawings and code here are new.</p>` : ''}</header>
-${r.html}</article>`;
+const li = t => `<li class="${t.sub ? 'sub ' : ''}${t.lang ? 'lang' : ''}"${t.lang ? ` lang="${t.lang}"` : ''}><a href="#${t.id}"><span>${t.k}</span><em>${both(t.text)}</em></a></li>`;
+const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const tags = p => (p.tags || '').split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="bl-tag">${esc(t)}</span>`).join('');
+const links = p => (p.links || '').split(';').filter(x => x.trim()).map(pair);
+const thumb = p => p.thumb ? fs.readFileSync(path.join(root, 'blog/assets', `thumb-${p.thumb}.svg`), 'utf8') : '';
+function article(p, r, base, href, back, all) {
+  const src = p.source && pair(p.source), url = `${SITE}/blog/${p.slug}/`, i = all.indexOf(p), newer = all[i - 1], older = all[i + 1];
+  const bib = `@misc{li${p.date.slice(0, 4)}${slugify(p.title).split('-').filter(w => w.length > 3)[0] || 'post'},\n  title  = {${p.title}},\n  author = {Li, William Yijiang},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
+  const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
+  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-left"><details class="bl-toc" open><summary>Contents</summary><ol>${r.toc.map(li).join('')}</ol></details></aside>
+<article class="bl-post"><header><nav class="bl-crumb" aria-label="Breadcrumb"><a href="${back}">blog</a> / ${esc(p.title)}</nav>
+<p class="bl-meta">${r.langs ? '<span class="bl-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button></span>' : ''}<time>${day(p.date)}</time>${p.updated ? ` · updated ${day(p.updated)}` : ''} · ${r.minutes} min read</p>
+<h1>${both(p.title + (p.title_zh ? ' || ' + p.title_zh : ''))}</h1><p class="bl-dek">${both(p.summary + (p.summary_zh ? ' || ' + p.summary_zh : ''))}</p>
+<div class="bl-by"><img src="${base}${base ? '../images' : 'assets'}/profile.png" alt="" width="40" height="40"><span>By <b>${AUTHOR}</b></span><span>${tags(p)}</span></div>
+<div class="bl-btns">${links(p).map(l => `<a href="${l.url}">${esc(l.label)}</a>`).join('')}<a href="#${p.slug}-citation">BibTeX</a></div>
+${src ? `<p class="bl-source">Demo post. Components follow <a href="${src.url}">${esc(src.label)}</a>; the text, drawings and code here are new.</p>` : ''}</header>
+${r.html}${r.tail}<section><h2 id="${p.slug}-citation" class="plain">${r.langs ? both("Citation || 引用") : "Citation"}</h2><p>${r.langs ? both("Please cite this post as: || 引用本文请使用：") : "Please cite this post as:"}</p><div class="bl-code"><button type="button" class="bl-copy">Copy</button><pre><code>${esc(bib)}</code></pre></div></section>
+<div class="bl-btns"><a href="${esc(share)}">Share on X</a><a href="${back}">More posts</a><a href="#${p.slug}" class="bl-top">Back to top</a></div>
+<nav class="bl-next" aria-label="Other posts">${newer ? `<a href="${href(newer)}"><small>Newer</small>${esc(newer.title)}</a>` : '<span></span>'}${older ? `<a href="${href(older)}"><small>Older</small>${esc(older.title)}</a>` : ''}</nav></article>${r.side ? `<aside class="bl-right">${r.side}</aside>` : ''}</div>`;
 }
-const list = (posts, href) => `<header class="bl-head"><h1>Blog</h1></header><div class="bl-list">${posts.map(p => `<div class="pv-post"><div class="pv-post-date">${p.date}</div><div class="pv-post-title"><a href="${href(p)}">${esc(p.title)}</a></div><div class="pv-post-body">${esc(p.summary)}</div>${p.links ? `<div class="bl-links"><a href="${href(p)}">Read</a>${p.links.split(';').map(pair).map(l => `<a href="${l.url}">${esc(l.label)}</a>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+const list = (posts, href) => `<header class="bl-head"><h1>Blog</h1><p>Notes on multi-modal learning, agents and embodied AI.</p></header><div class="bl-list">${posts.map(p => `<div class="pv-post"><div><div class="pv-post-date">${day(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${esc(p.title)}</a></div><div class="pv-post-body">${esc(p.summary)}</div><div class="bl-links"><a href="${href(p)}">Read</a>${links(p).map(l => `<a href="${l.url}">${esc(l.label)}</a>`).join('')}${tags(p)}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${thumb(p)}</a>` : ''}</div>`).join('')}</div>`;
+const footer = '<footer class="pv-footer"><div>© 2026 William Yijiang Li</div><div><a href="mailto:yijiangli@ucsd.edu">email</a><a href="https://x.com/Williamiumli">twitter</a><a href="https://github.com/williamium3000">github</a></div></footer>';
 const shell = (o) => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">${o.head}</head>
 <body class="pv-active light-mode"><script>try{if(localStorage.getItem('preferredTheme')==='dark')document.body.classList.remove('light-mode')}catch(e){}</script>
 <div class="plain-view active"><aside class="pv-aside"><div class="pv-sigil">william<span class="pv-host">ucsd</span></div>
 <div class="pv-block"><div class="pv-block-label">sections</div>${['about', 'news', 'publications', 'cv', 'life', 'chat'].map(s => `<a href="${o.home}#pv-${s}">${s}</a>`).join('')}<a class="current" href="${o.blog}">blog</a></div>
 <div class="pv-block"><div class="pv-block-label">view</div><button id="bl-theme" type="button" class="control-btn pv-ctl">Dark</button></div></aside>
-<main class="pv-main">${o.main}</main></div>${o.foot}</body></html>\n`;
+<main class="pv-main">${o.main}${footer}</main></div>${o.foot}</body></html>\n`;
 
 const posts = fs.readdirSync(path.join(root, 'posts')).filter(f => f.endsWith('.md')).map(f => parse(path.join(root, 'posts', f)))
   .filter(p => drafts || p.draft !== 'true').sort((a, b) => b.date.localeCompare(a.date));
@@ -67,14 +97,15 @@ if (preview) {
   fs.mkdirSync(path.join(preview, 'assets'), { recursive: true });
   for (const f of fs.readdirSync(path.join(root, 'blog/assets'))) if (/\.(mp4|jpg)$/.test(f)) fs.copyFileSync(path.join(root, 'blog/assets', f), path.join(preview, 'assets', f));
   fs.cpSync(path.join(root, 'blog/assets/katex'), path.join(preview, 'assets/katex'), { recursive: true });
-  const main = `<div class="bl-view" id="blog">${list(posts, p => '#' + p.slug)}</div>` + posts.map(p => `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '#blog')}</div>`).join('');
+  fs.copyFileSync(path.join(root, 'images/profile.png'), path.join(preview, 'assets/profile.png'));
+  const main = `<div class="bl-view" id="blog">${list(posts, p => '#' + p.slug)}</div>` + posts.map(p => `<div class="bl-view" id="${p.slug}">${article(p, render(p, ''), '', x => '#' + x.slug, '#blog', posts)}</div>`).join('');
   fs.writeFileSync(path.join(preview, 'index.html'), shell({ title: 'Blog preview', desc: 'Preview', home: 'https://williamium3000.github.io/', blog: '#blog', main,
-    head: `<meta name="claude:search" content="Preview of a blog with a post list and two demo posts. One has an opening video, a language switch, formulas and a draggable chart; the other has an animated explainer with chapters and a slider figure. Serif text, monospace sidebar, dark red accent.">${katex('')}<style>${read('terminal.css')}\n${read('blog/assets/blog.css')}</style>`,
+    head: `<meta name="claude:search" content="Preview of a blog with a post list and two demo posts. They show an opening video, a language switch, formulas, charts with a table view, an animated explainer, slider and filter figures, citations, code blocks and a side contents list. Serif text, monospace sidebar, dark red accent.">${katex('')}<style>${read('terminal.css')}\n${read('blog/assets/blog.css')}</style>`,
     foot: `<script>${read('blog/assets/blog.js')}</script>` }));
 } else {
   const head = b => `${katex(b)}<link rel="stylesheet" href="${b}../terminal.css"><link rel="stylesheet" href="${b}assets/blog.css">`, foot = b => `<script src="${b}assets/blog.js"></script>`;
   for (const p of posts) { const d = path.join(root, 'blog', p.slug); fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), shell({ title: `${p.title} · William Yijiang Li`, desc: p.summary, home: '/', blog: '../', main: article(p, render(p, '../'), '../'), head: head('../'), foot: foot('../') })); }
+    fs.writeFileSync(path.join(d, 'index.html'), shell({ title: `${p.title} · William Yijiang Li`, desc: p.summary, home: '/', blog: '../', main: article(p, render(p, '../'), '../', x => `../${x.slug}/`, '../', posts), head: head('../'), foot: foot('../') })); }
   fs.writeFileSync(path.join(root, 'blog/index.html'), shell({ title: 'Blog · William Yijiang Li', desc: 'Blog', home: '/', blog: './', main: list(posts, p => p.slug + '/'), head: head(''), foot: foot('') }));
 }
 console.log(posts.map(p => p.slug).join('\n'));
