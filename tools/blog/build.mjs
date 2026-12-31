@@ -74,7 +74,7 @@ function article(p, r, base, href, back, all) {
   const src = p.source && pair(p.source), url = `${SITE}/blog/${p.slug}/`, i = all.indexOf(p), newer = all[i - 1], older = all[i + 1];
   const bib = `@misc{li${p.date.slice(0, 4)}${slugify(p.title).split('-').filter(w => w.length > 3)[0] || 'post'},\n  title  = {${p.title}},\n  author = {Li, William Yijiang},\n  year   = {${p.date.slice(0, 4)}},\n  url    = {${url}}\n}`;
   const share = `https://x.com/intent/post?text=${encodeURIComponent(p.title)}&url=${encodeURIComponent(url)}`;
-  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side}</aside>
+  return `<div class="bl-page${r.langs ? ' bi' : ''}"><aside class="bl-side"><details class="bl-toc" open><summary>${both('Contents || 目录')}</summary><ol>${r.toc.map(li).join('')}</ol></details>${r.side ? `<details class="bl-xs" open><summary>${both('Posts on X || X 帖子')}</summary><div>${r.side}</div></details>` : ''}</aside>
 <article class="bl-post"><header><nav class="bl-crumb" aria-label="Breadcrumb"><a href="${back}">blog</a> / ${title(p)}</nav>
 <p class="bl-meta">${r.langs ? SWITCH : ''}<time>${dates(p.date)}</time>${p.updated ? ` · ${both('updated || 更新于')} ${dates(p.updated)}` : ''} · ${both(`${r.minutes} min read || 约 ${r.minutes} 分钟`)}</p>
 <h1>${title(p)}</h1><p class="bl-dek">${summary(p)}</p>

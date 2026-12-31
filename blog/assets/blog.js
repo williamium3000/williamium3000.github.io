@@ -19,8 +19,8 @@
   setLang(store('blogLang') === 'zh' ? 'zh' : 'en');
   $$('.bl-lang button').forEach(b => b.onclick = () => { store('blogLang', b.dataset.lang); setLang(b.dataset.lang); redraw.forEach(f => f()); mark(); });
 
-  // Contents: open at the side on wide screens, folded on narrow ones.
-  const wide = matchMedia('(min-width:1080px)'), fold = () => $$('.bl-toc').forEach(d => { d.open = wide.matches; }); wide.addEventListener('change', fold); fold();
+  // Contents and X cards: open at the side on wide screens, folded in a bar on narrow ones, one open at a time.
+  const wide = matchMedia('(min-width:960px)'), fold = () => $$('.bl-side details').forEach(d => { d.open = wide.matches; }); wide.addEventListener('change', fold); fold();
   // The preview puts every post on one page and shows one at a time.
   const views = $$('.bl-view');
   if (views.length) { const go = () => { const id = decodeURIComponent(location.hash.slice(1)), el = id ? document.getElementById(id) : null, v = el?.closest('.bl-view') || views[0]; views.forEach(x => x.hidden = x !== v); if (el && el !== v) el.scrollIntoView(); else scrollTo(0, 0); redraw.forEach(f => f()); dispatchEvent(new Event('scroll')); }; addEventListener('hashchange', go); go(); }
@@ -28,6 +28,8 @@
   const mark = () => { const hs = $$('.bl-post h2, .bl-post h3').filter(h => h.offsetParent); const cur = hs.filter(h => h.getBoundingClientRect().top < 140).pop() || hs[0]; $$('.bl-toc a').forEach(a => a.classList.toggle('on', !!cur && decodeURIComponent(a.hash.slice(1)) === cur.id)); let top; $$('.bl-toc li').filter(l => l.offsetParent || l.classList.contains('sub')).forEach(l => { if (!l.classList.contains('sub')) { top = l; l.classList.remove('open'); } else if (top?.lang === l.lang) l.top = top; }); $$('.bl-toc li').forEach(l => { const on = l.querySelector('.on'); if (on) { const t = l.top || l; t.classList.add('open'); } }); $$('.bl-toc li.sub').forEach(l => l.classList.toggle('show', !wide.matches || !!l.top?.classList.contains('open'))); };
   addEventListener('scroll', mark, { passive: true }); mark();
 
+  $$('.bl-side details').forEach(d => d.addEventListener('toggle', () => { if (d.open && !wide.matches) $$('details', d.parentElement).forEach(o => { if (o !== d) o.open = false; }); }));
+  addEventListener('click', e => { if (!wide.matches && !e.target.closest('.bl-side')) $$('.bl-side details[open]').forEach(d => { d.open = false; }); });
   $$('.bl-toc a').forEach(a => a.addEventListener('click', () => { if (!wide.matches) a.closest('details').open = false; }));
   $$('.bl-copy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.nextElementSibling.innerText); b.innerHTML = B('Copied', '已复制'); } catch { const r = document.createRange(); r.selectNodeContents(b.nextElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); b.innerHTML = B('Selected', '已选中'); } setTimeout(() => { b.innerHTML = B('Copy', '复制'); }, 1500); });
   $$('.bl-top').forEach(a => a.onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
