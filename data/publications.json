@@ -105,8 +105,8 @@
       "links": "[Paper] https://arxiv.org/pdf/2609.04298",
       "abstract": "Evaluation infrastructure porting 80+ agentic benchmarks to arbitrary agents, plus Harbor-Index, a curated set of 82 difficult tasks across 29 benchmarks that no evaluated model-harness pair solves beyond a 30% pass rate."
     },
-    "(ICML 2025) EgoPrivacy: What Your First-Person Camera Says About You": {
-      "title": "EgoPrivacy: What Your First-Person Camera Says About You",
+    "(ICML 2025) EgoPrivacy: What Your First-Person Camera Says About You?": {
+      "title": "EgoPrivacy: What Your First-Person Camera Says About You?",
       "authors": "Yijiang Li, Genpei Zhang, Jiacheng Cheng, Yi Li, Xiaojun Shan, Dashan Gao, Jiancheng Lyu, Yuan Li, Ning Bi, Nuno Vasconcelos",
       "venue": "ICML 2025",
       "theme": "multimodal",
@@ -115,7 +115,7 @@
     },
     "(ICCV 2025) VideoOrion: Tokenizing Object Dynamics in Videos": {
       "title": "VideoOrion: Tokenizing Object Dynamics in Videos",
-      "authors": "Yicheng Feng*, Yijiang Li*, Wanpeng Zhang, Hao Luo, Zihao Yue, Sipeng Zheng, Zongqing Lu",
+      "authors": "Yicheng Feng*, Yijiang Li*, Wanpeng Zhang, Sipeng Zheng, Hao Luo, Zihao Yue, Zongqing Lu",
       "venue": "ICCV 2025",
       "theme": "multimodal",
       "links": "[Paper] https://arxiv.org/pdf/2411.16156 | [Slides] https://docs.google.com/presentation/d/1Pcx-1gngTLzggKqh7GglGM4o6idEbRjR9Yc2N9BJgHE/edit?usp=sharing",
@@ -150,8 +150,8 @@
       "links": "[Website] https://research.beingbeyond.com/being-vl05 | [Paper] https://arxiv.org/abs/2410.02155 | [Code] https://github.com/BeingBeyond/being-vl-0",
       "abstract": "A BPE image tokenizer that folds structural priors into image tokens, mirroring the tokenization used in text-only LLMs, and improves multi-modal understanding even with limited training data."
     },
-    "(ICCV 2023) Diverse Co-training Makes Strong Semi-supervised Segmentor": {
-      "title": "Diverse Co-training Makes Strong Semi-supervised Segmentor",
+    "(ICCV 2023) Diverse Cotraining Makes Strong Semi-Supervised Segmentor": {
+      "title": "Diverse Cotraining Makes Strong Semi-Supervised Segmentor",
       "authors": "Yijiang Li, Xinjiang Wang, Lihe Yang, Litong Feng, Wayne Zhang, Ying Gao",
       "venue": "ICCV 2023",
       "theme": "efficient",
