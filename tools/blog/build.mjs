@@ -2,6 +2,7 @@
 //   node build.mjs             published posts only
 //   node build.mjs --drafts    also posts marked "draft: true"
 //   node build.mjs --preview D one self-contained page with every post, in folder D
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -418,9 +419,14 @@ if (preview) {
     }),
   );
 } else {
-  const head = b =>
-      `${katex(b)}<link rel="stylesheet" href="${b}../terminal.css"><link rel="stylesheet" href="${b}assets/blog.css">`,
-    script = (b, f) => `<script src="${b}assets/${f}.js"></script>`;
+  // The hash makes browsers fetch a file again once it has changed.
+  const v = f => `?v=${createHash('sha1').update(read(f)).digest('hex').slice(0, 8)}`,
+    css = (b, url, f) => `<link rel="stylesheet" href="${b}${url}${v(f)}">`,
+    head = b =>
+      katex(b) +
+      css(b, '../terminal.css', 'terminal.css') +
+      css(b, 'assets/blog.css', 'blog/assets/blog.css'),
+    script = (b, f) => `<script src="${b}assets/${f}.js${v(`blog/assets/${f}.js`)}"></script>`;
   for (const p of posts) {
     const d = path.join(root, 'blog', p.slug),
       main = article(p, render(p, '../'), '../', '../');

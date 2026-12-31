@@ -724,22 +724,25 @@ body:not(.light-mode) .bl-x .like {
   overflow: visible;
   --rail: 112px;
 }
-.pv-main:has(.bl-page) {
+.pv-main {
   max-width: none;
 }
 .bl-view:not(:has(.bl-page)),
-.pv-main > .bi {
-  max-width: 720px;
+.pv-main > .bi:not(.bl-page) {
+  max-width: var(--pv-width);
+  margin-inline: auto;
+}
+.pv-footer {
+  max-width: calc(var(--pv-width) + 304px);
   margin-inline: auto;
 }
 .bl-view:not([hidden]):not(:has(.bl-page)) ~ .pv-footer,
-.pv-main > .bi ~ .pv-footer {
-  max-width: 720px;
-  margin-inline: auto;
+.pv-main > .bi:not(.bl-page) ~ .pv-footer {
+  max-width: var(--pv-width);
 }
 .bl-page {
   display: grid;
-  grid-template-columns: minmax(0, 680px);
+  grid-template-columns: minmax(0, var(--pv-width));
   justify-content: center;
 }
 .bl-post {
@@ -870,7 +873,7 @@ body:not(.light-mode) .bl-x .like {
     padding: 48px clamp(20px, 2.6vw, 32px) 90px;
   }
   .bl-page {
-    grid-template-columns: minmax(0, 680px) clamp(192px, 21vw, 260px);
+    grid-template-columns: minmax(0, var(--pv-width)) clamp(192px, 21vw, 260px);
     column-gap: clamp(20px, 3vw, 44px);
   }
   .bl-post {

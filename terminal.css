@@ -555,6 +555,7 @@ body.light-mode .plain-view::-webkit-scrollbar-thumb:hover {
     --pv-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
     --pv-rail-w: 200px;
     --pv-rail-w-open: 290px;
+    --pv-width: 800px;
 
     display: none;
     background: var(--pv-bg);
@@ -732,7 +733,7 @@ body.pv-active {
 
 /* --- MAIN --- */
 .pv-main {
-    max-width: 720px;
+    max-width: calc(var(--pv-width) + 96px);
     margin: 0 auto;
     padding: 64px 48px 120px;
 }
