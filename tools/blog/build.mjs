@@ -358,17 +358,17 @@ const filters = posts => {
   return `<nav class="bl-filter" aria-label="Filter posts by tag"><b>${both('Tags || 标签')}</b>${row('topic || 主题', 'topic', 'tags')}${row('venue || 会议', 'venue', 'venue')}</nav><p class="bl-none" hidden>${both('No post matches these tags. || 没有符合这些标签的文章。')}</p>`;
 };
 const TAGLINE = 'Things I made, learned and wondered about. || 做过的，学到的，还在琢磨的。';
+const linkRow = p =>
+  p.links
+    ? `<div class="bl-links">${links(p)
+        .map(l => `<a href="${esc(l.url)}">${both(LABEL[l.label] || l.label)}</a>`)
+        .join('')}</div>`
+    : '';
 const list = (posts, href) =>
   `<div class="bi"><header class="bl-head">${SWITCH}<h1>${both('Blog || 博客')}</h1><p>${both(TAGLINE)}</p></header>${filters(posts)}<div class="bl-list">${posts
     .map(
       p =>
-        `<div class="pv-post" data-tags="${slugs(p)}"><div><div class="pv-post-date">${dates(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${title(p)}</a></div><div class="pv-post-body">${summary(p)}</div><div class="bl-links"><a href="${href(p)}">${both('Read || 阅读')}</a>${links(
-          p,
-        )
-          .map(l => `<a href="${esc(l.url)}">${both(LABEL[l.label] || l.label)}</a>`)
-          .join(
-            '',
-          )}</div><div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${picture(p.thumb, '')}</a>` : ''}</div>`,
+        `<div class="pv-post" data-tags="${slugs(p)}"><div><div class="pv-post-date">${dates(p.date)}</div><div class="pv-post-title"><a href="${href(p)}">${title(p)}</a></div><div class="pv-post-body">${summary(p)}</div>${linkRow(p)}<div class="bl-tags">${tags(p, '')}</div></div>${p.thumb ? `<a class="bl-thumb" href="${href(p)}" aria-hidden="true" tabindex="-1">${picture(p.thumb, '')}</a>` : ''}</div>`,
     )
     .join('')}</div></div>`;
 const footer = `<footer class="pv-footer"><div>© ${new Date().getFullYear()} William Yijiang Li</div><div><a href="mailto:yijiangli@ucsd.edu">email</a><a href="https://x.com/Williamiumli">twitter</a><a href="https://github.com/williamium3000">github</a></div></footer>`;

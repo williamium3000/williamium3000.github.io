@@ -2,6 +2,7 @@
 title: Generative Models
 title_zh: 生成模型
 date: 2023-12-30
+affiliations: Johns Hopkins University | jhu_shield.png
 tags: gen-model, notes
 summary: What generative models optimize, why maximum likelihood is the same as minimizing a KL divergence, and a taxonomy of deep generative models.
 summary_zh: 生成模型在优化什么，为什么最大似然等价于最小化 KL 散度，以及深度生成模型的分类。

@@ -2,6 +2,7 @@
 title: Variational Autoencoder
 title_zh: 变分自编码器
 date: 2023-12-30
+affiliations: Johns Hopkins University | jhu_shield.png
 tags: gen-model, vae, notes
 summary: An introduction to the variational autoencoder, three derivations of its ELBO, and the loss that follows from it.
 summary_zh: 变分自编码器简介，ELBO 的三种推导，以及由它得到的损失函数。

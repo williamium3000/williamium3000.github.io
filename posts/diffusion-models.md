@@ -2,6 +2,7 @@
 title: Diffusion Models
 title_zh: 扩散模型
 date: 2023-12-30
+affiliations: Johns Hopkins University | jhu_shield.png
 tags: gen-model, diffusion, notes
 summary: A full derivation of diffusion models: the forward process, the reverse process, and the noise-prediction loss of DDPM.
 summary_zh: 扩散模型的完整推导：前向过程、反向过程，以及 DDPM 的噪声预测损失。

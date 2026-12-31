@@ -998,7 +998,7 @@ html {
 .bl-view {
   scroll-margin-top: 200px;
 }
-.bl-links + .bl-tags {
+.pv-post .bl-tags {
   margin-top: 12px;
 }
 @media (max-width: 479px) {
