@@ -2,6 +2,25 @@
   "type": "directory",
   "description": "My research publications",
   "files": {
+    "(ICLR 2027) Learning to Think and Explore in 3D World": {
+      "title": "Learning to Think and Explore in 3D World",
+      "authors": "Yijiang Li*, Bingyang Wang*, Nuno Vasconcelos",
+      "venue": "ICLR 2027",
+      "links": "[Website] https://large-spatial-model.github.io/ACT3D/ | [Paper] https://arxiv.org/pdf/2610.21783 | [Code] https://github.com/large-spatial-model/ACT3D",
+      "abstract": "ACT3D is a vision-language model that explores a 3D scene one rendered view at a time, choosing camera actions to gather evidence before it answers."
+    },
+    "(ICLR 2027) In Search of Lost Consistency in Dataset Distillation": {
+      "title": "In Search of Lost Consistency in Dataset Distillation",
+      "authors": "Dingcheng Duan, Haoyang Liu, Weichen Zhou, Kaijie Zhu, Yilin Xia, Nuno Vasconcelos, Yijiang Li",
+      "venue": "ICLR 2027",
+      "links": ""
+    },
+    "(ICLR 2027) Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation": {
+      "title": "Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation",
+      "authors": "Zongyang Qiu, Xingbei Chen, Kuntal Kokate, Qian Yu, Tian Liu, Mengyue Yang, Zhenfei Yin, Nuno Vasconcelos, Prithviraj Ammanabrolu, Yijiang Li",
+      "venue": "ICLR 2027",
+      "links": ""
+    },
     "(Preprint) Self-Supervised Visual On-Policy Distillation": {
       "title": "Self-Supervised Visual On-Policy Distillation",
       "authors": "Yijiang Li, Yijun Liang, Yunjie Tian, Bingyang Wang, Ke Zhang, Zhenfei Yin, Di Fu, Philip Torr, Nuno Vasconcelos",
@@ -34,25 +53,6 @@
       "venue": "ICML 2026, Oral (top ~0.6%)",
       "links": "[Website] https://website-sigma-three-35.vercel.app/ | [Paper] https://arxiv.org/pdf/2602.10388 | [Code] https://github.com/Zhongzhi660/FAC-Synthesis",
       "abstract": "Measures data diversity as Feature Activation Coverage in a sparse-autoencoder feature space, then synthesizes samples covering the features a seed set is missing — matching far larger synthetic corpora with 2K samples."
-    },
-    "(ICLR 2027) Learning to Think and Explore in 3D World": {
-      "title": "Learning to Think and Explore in 3D World",
-      "authors": "Yijiang Li*, Bingyang Wang*, Nuno Vasconcelos",
-      "venue": "ICLR 2027",
-      "links": "[Paper] https://arxiv.org/pdf/2610.21783",
-      "abstract": "ACT3D is a vision-language model that explores a 3D scene one rendered view at a time, choosing camera actions to gather evidence before it answers."
-    },
-    "(ICLR 2027) In Search of Lost Consistency in Dataset Distillation": {
-      "title": "In Search of Lost Consistency in Dataset Distillation",
-      "authors": "Dingcheng Duan, Haoyang Liu, Weichen Zhou, Kaijie Zhu, Yilin Xia, Nuno Vasconcelos, Yijiang Li",
-      "venue": "ICLR 2027",
-      "links": ""
-    },
-    "(ICLR 2027) Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation": {
-      "title": "Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation",
-      "authors": "Zongyang Qiu, Xingbei Chen, Kuntal Kokate, Qian Yu, Tian Liu, Mengyue Yang, Zhenfei Yin, Nuno Vasconcelos, Prithviraj Ammanabrolu, Yijiang Li",
-      "venue": "ICLR 2027",
-      "links": "[Paper] https://openreview.net/forum?id=nOIach0c6D"
     },
     "(NeurIPS 2026) Contextualized Evaluation of Vision Language Models through Dynamic, Multi-turn Interactions": {
       "title": "Contextualized Evaluation of Vision Language Models through Dynamic, Multi-turn Interactions",
