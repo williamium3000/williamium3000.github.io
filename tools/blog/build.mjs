@@ -31,7 +31,7 @@ function fields(body) { const o = {}, rest = []; for (const l of body.split('\n'
 // Where a post card comes from. "site:" picks one of these; without it the link decides. Any other site shows its own name.
 const SITES = {
   x: { host: /(^|\.)(x|twitter)\.com$/, name: 'X', home: 'https://x.com/Williamiumli', mark: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9zm-1.3 19.4h2L6.5 3.2H4.3z"/></svg>', handle: '@Williamiumli' },
-  xhs: { host: /(^|\.)(xiaohongshu\.com|xhslink\.com)$/, name: 'Xiaohongshu || 小红书', home: 'https://www.xiaohongshu.com/', mark: '小红书' },
+  xhs: { host: /(^|\.)(xiaohongshu\.com|xhslink\.com)$/, name: 'xhs || 小红书', home: 'https://www.xiaohongshu.com/', mark: '小红书' },
   zhihu: { host: /(^|\.)zhihu\.com$/, name: 'Zhihu || 知乎', home: 'https://www.zhihu.com/', mark: '知乎' }
 };
 function card(o, post, base, inl) {
