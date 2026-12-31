@@ -11,9 +11,9 @@
     },
     "(ICLR 2027) In Search of Lost Consistency in Dataset Distillation": {
       "title": "In Search of Lost Consistency in Dataset Distillation",
-      "authors": "Dingcheng Duan, Haoyang Liu, Weichen Zhou, Kaijie Zhu, Yilin Xia, Nuno Vasconcelos, Yijiang Li",
+      "authors": "Dingcheng Duan*, Haoyang Liu*, Weichen Zhou, Kaijie Zhu, Yilin Xia, Nuno Vasconcelos, Yijiang Li",
       "venue": "ICLR 2027",
-      "links": ""
+      "links": "[Website] https://namelessness5.github.io/datadistillbed/ | [Paper] https://arxiv.org/pdf/2612.43762 | [Code] https://github.com/Namelessness5/datadistillbed | [Dataset] https://huggingface.co/datasets/Passenger555/datadistillbed"
     },
     "(ICLR 2027) Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation": {
       "title": "Video Reasoning Generalizes to Perception, Embodiment, and Real-World Simulation",
