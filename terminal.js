@@ -25,8 +25,6 @@ const terminalOutput = document.getElementById('terminal-output');
 const terminalInput = document.getElementById('terminal-input');
 const vimViewer = document.getElementById('vim-viewer');
 const vimContent = document.getElementById('vim-content');
-const terminalView = document.getElementById('terminal-view');
-const plainView = document.getElementById('plain-view');
 
 // Detect mobile device
 function isMobile() {
@@ -138,8 +136,6 @@ function updateViewToggleIcon() {
 }
 
 function switchToPlainView() {
-    terminalView.classList.add('hidden');
-    plainView.classList.add('active');
     document.body.classList.add('pv-active');
     if (vimViewer) {
         vimViewer.classList.add('hidden');
@@ -148,8 +144,6 @@ function switchToPlainView() {
 }
 
 function switchToTerminalView() {
-    terminalView.classList.remove('hidden');
-    plainView.classList.remove('active');
     document.body.classList.remove('pv-active');
     if (terminalInput) {
         terminalInput.focus();
@@ -670,11 +664,13 @@ async function init() {
         if (terminalOutput) {
             addOutput('Failed to load content. Please refresh the page.', 'error');
         }
+        document.getElementById('pv-load-error').hidden = false;
         return;
     }
     
     // Initialize view (must be after data is loaded)
     initializeView();
+    document.body.classList.remove('loading');
     // The sections have just been filled in, which moves them, so go to the linked one again.
     if (location.hash.startsWith('#pv-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     

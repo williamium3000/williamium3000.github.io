@@ -140,7 +140,7 @@ body.light-mode .control-btn:hover {
     overflow: hidden;
 }
 
-.terminal-container.hidden {
+body.pv-active .terminal-container {
     display: none;
 }
 
@@ -579,7 +579,7 @@ body.light-mode .plain-view {
     --pv-accent: #8a2a1f;
 }
 
-.plain-view.active {
+.pv-active .plain-view {
     display: block;
     padding-left: var(--pv-rail-w-open);
 }
@@ -593,6 +593,12 @@ body.pv-active {
     overflow: auto;
     height: auto;
     background: var(--pv-bg, #fbfaf7);
+}
+
+/* Until the data arrives the sections are empty, so show only the masthead.
+   visibility keeps the width that the globe script measures. */
+body.loading .pv-main > :not(.pv-masthead, .pv-load-error) {
+    visibility: hidden;
 }
 
 /* --- SIDEBAR --- */
@@ -1000,7 +1006,7 @@ body.pv-active {
 
 /* --- Mobile: sidebar becomes top strip, everything expanded --- */
 @media (max-width: 820px) {
-    .plain-view.active {
+    .pv-active .plain-view {
         padding-left: 0;
     }
 
