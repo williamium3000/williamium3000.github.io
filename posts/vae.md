@@ -6,7 +6,6 @@ affiliations: Johns Hopkins University | jhu_shield.png
 tags: gen-model, vae, notes
 summary: An introduction to the variational autoencoder, three derivations of its ELBO, and the loss that follows from it.
 summary_zh: 变分自编码器简介，ELBO 的三种推导，以及由它得到的损失函数。
-draft: true
 ---
 
 <!-- 社交平台的帖子卡片，显示在右栏目录下面。没有帖子就保持注释，页面上什么都不显示。

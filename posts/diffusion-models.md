@@ -6,7 +6,6 @@ affiliations: Johns Hopkins University | jhu_shield.png
 tags: gen-model, diffusion, notes
 summary: A full derivation of diffusion models: the forward process, the reverse process, and the noise-prediction loss of DDPM.
 summary_zh: 扩散模型的完整推导：前向过程、反向过程，以及 DDPM 的噪声预测损失。
-draft: true
 ---
 
 <!-- 社交平台的帖子卡片，显示在右栏目录下面。没有帖子就保持注释，页面上什么都不显示。

@@ -6,7 +6,6 @@ affiliations: Johns Hopkins University | jhu_shield.png
 tags: stats, vae, notes
 summary: The evidence lower bound (ELBO) and mean-field variational inference, derived step by step.
 summary_zh: 一步步推导证据下界（ELBO）和平均场变分推断。
-draft: true
 ---
 
 <!-- 社交平台的帖子卡片，显示在右栏目录下面。没有帖子就保持注释，页面上什么都不显示。
