@@ -230,7 +230,7 @@ function welcome() {
     const edu = content.experiences.files['education1.txt'];
     const facts = [
         ['affiliation', `${esc(edu.title)}<br>${esc(edu.organization)}`],
-        ['focus', esc(content.me.focus)],
+        ['research', esc(content.me.focus)],
         ['find me', `<span class="tty-links">${[...find('~/elsewhere/*'), ...find('~/cv/resume.pdf')].map(n => link(n.url, n.name)).join('')}</span>`]
     ];
     print(`<div class="tty-hero"><div class="geisel" role="img" aria-label="A rotating ASCII model of Geisel Library at UC San Diego" title="Geisel Library. Drag to turn."></div>`
