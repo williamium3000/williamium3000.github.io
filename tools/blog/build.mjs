@@ -1,4 +1,4 @@
-// posts/*.md -> blog/<slug>/index.html and blog/index.html. To write a post, read posts/_example.md.
+// posts/*.md -> blog/<slug>/index.html, blog/index.html and data/blog.json (for the terminal view). To write a post, read posts/_example.md.
 //   node build.mjs             published posts only
 //   node build.mjs --drafts    also posts marked "draft: true"
 //   node build.mjs --preview D one self-contained page with every post, in folder D
@@ -457,5 +457,12 @@ if (preview) {
       foot: script('', 'blog'),
     }),
   );
+  const files = Object.fromEntries(
+    posts.map(p => [
+      p.slug,
+      { title: p.title, date: p.date, description: p.summary, links: `[Read] ${SITE}/blog/${p.slug}/` },
+    ]),
+  );
+  fs.writeFileSync(path.join(root, 'data/blog.json'), JSON.stringify({ files }, null, 2) + '\n');
 }
 console.log(posts.map(p => p.slug).join('\n'));

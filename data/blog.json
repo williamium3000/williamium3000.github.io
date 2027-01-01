@@ -1,11 +1,28 @@
 {
-  "type": "directory",
-  "description": "My blog posts and writings",
   "files": {
-    "post1.txt": {
-      "title": "My blog lives at williamium3000.github.io/blog",
-      "date": "2026",
-      "content": "Longer-form writing lives on my blog: https://williamium3000.github.io/blog/\n\nThis site is a terminal-style homepage built on Abe Hou's template (https://abehou.github.io/). Type 'help' to see what you can do here."
+    "diffusion-models": {
+      "title": "Diffusion Models",
+      "date": "2023-12-30",
+      "description": "A full derivation of diffusion models: the forward process, the reverse process, and the noise-prediction loss of DDPM.",
+      "links": "[Read] https://williamium3000.github.io/blog/diffusion-models/"
+    },
+    "generative-models": {
+      "title": "Generative Models",
+      "date": "2023-12-30",
+      "description": "What generative models optimize, why maximum likelihood is the same as minimizing a KL divergence, and a taxonomy of deep generative models.",
+      "links": "[Read] https://williamium3000.github.io/blog/generative-models/"
+    },
+    "vae": {
+      "title": "Variational Autoencoder",
+      "date": "2023-12-30",
+      "description": "An introduction to the variational autoencoder, three derivations of its ELBO, and the loss that follows from it.",
+      "links": "[Read] https://williamium3000.github.io/blog/vae/"
+    },
+    "variational-inference": {
+      "title": "Variational Inference",
+      "date": "2023-12-30",
+      "description": "The evidence lower bound (ELBO) and mean-field variational inference, derived step by step.",
+      "links": "[Read] https://williamium3000.github.io/blog/variational-inference/"
     }
   }
 }
