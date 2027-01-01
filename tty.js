@@ -228,9 +228,12 @@ function run(line) {
 
 function welcome() {
     const edu = content.experiences.files['education1.txt'];
+    // The web view's own sentence, without the citations in parentheses.
+    const research = pvExtractIntroParagraphs(content.me.content).find(p => p.startsWith(PV_RESEARCH_SPLIT))
+        .replace(/ \((?:[^()]|\([^()]*\))*\)/g, '').match(/^.*?\.(?= |$)/m)[0];
     const facts = [
         ['affiliation', `${esc(edu.title)}<br>${esc(edu.organization)}`],
-        ['focus', esc(content.me.focus)],
+        ['research', md(research)],
         ['find me', `<span class="tty-links">${[...find('~/elsewhere/*'), ...find('~/cv/resume.pdf')].map(n => link(n.url, n.name)).join('')}</span>`]
     ];
     print(`<div class="tty-hero"><div class="geisel" role="img" aria-label="A rotating ASCII model of Geisel Library at UC San Diego" title="Geisel Library. Drag to turn."></div>`
