@@ -17,7 +17,8 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
     <link rel="manifest" href="images/site.webmanifest">
-    <link rel="stylesheet" href="terminal.css?v=20261231d">
+    <link rel="stylesheet" href="terminal.css?v=20270101">
+    <link rel="stylesheet" href="tty.css?v=20270101">
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-STGLQW4BJX"></script>
@@ -39,32 +40,16 @@
     </script>
 
     <!-- Terminal View -->
-    <div class="terminal-container" id="terminal-view">
-        <div class="terminal-header">
-            <div class="terminal-buttons">
-                <span class="btn close"></span>
-                <span class="btn minimize"></span>
-                <span class="btn maximize"></span>
-            </div>
-            <div class="terminal-title">william@ucsd: ~/personal_web</div>
-            <!-- View Toggle Controls for Terminal -->
-            <div class="view-controls terminal-controls">
-                <button id="theme-toggle-terminal" class="control-btn" title="Toggle Light/Dark Mode">
-                    <span class="icon">☀️</span>
-                    <span class="label">Light</span>
-                </button>
-                <button id="view-toggle-terminal" class="control-btn" title="Toggle Terminal/Plain View">
-                    <span class="icon">📄</span>
-                    <span class="label">Web</span>
-                </button>
-            </div>
+    <div class="tty" id="terminal-view">
+        <div class="tty-bar">
+            <i></i><i></i><i></i><span>william@ucsd</span>
+            <button type="button" id="theme-toggle-terminal">dark</button>
+            <button type="button" id="view-toggle-terminal">web</button>
         </div>
-        <div class="terminal-body">
-            <div id="terminal-output"></div>
-            <div class="input-line">
-                <span class="prompt">william@ucsd:~/personal_web$ </span>
-                <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" autofocus>
-            </div>
+        <div id="tty-screen">
+            <div id="tty-out" aria-live="polite"></div>
+            <label class="tty-line"><span id="tty-prompt"></span><span class="tty-field"><span id="tty-ghost" aria-hidden="true"></span>
+                <input id="tty-input" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></span></label>
         </div>
     </div>
 
@@ -180,19 +165,9 @@
         </main>
     </div>
 
-    <!-- Vim-style viewer (hidden by default) -->
-    <div id="vim-viewer" class="vim-viewer hidden">
-        <div class="vim-header">
-            <div class="vim-filename"></div>
-            <div class="vim-help">Press 'q' to quit, ↑↓ or j/k to scroll</div>
-        </div>
-        <div class="vim-content" id="vim-content"></div>
-        <div class="vim-footer">
-            <span id="vim-status"></span>
-        </div>
-    </div>
-
-    <script src="terminal.js?v=20261231d"></script>
+    <script src="terminal.js?v=20270101"></script>
+    <script src="geisel.js?v=20270101"></script>
+    <script src="tty.js?v=20270101"></script>
     <script>document.getElementById('pv-year').textContent = new Date().getFullYear();</script>
     <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
     <script>

@@ -1,0 +1,103 @@
+/* The terminal view, in UC San Diego navy and gold. */
+@font-face { font-family: 'TTY Mono'; src: url(static/fonts/jetbrains-mono-regular.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'TTY Mono'; src: url(static/fonts/jetbrains-mono-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+body:not(.pv-active) {
+    --bg: #0b1622; --panel: #101f30; --line: #21364d; --ink: #dbe4ee; --dim: #8499b0;
+    --blue: #6cb6ff; --gold: #ffcd00; --red: #ff8a7a; --sel: #1a3350; --desk: #182b49;
+    color-scheme: dark;
+}
+body.light-mode:not(.pv-active) {
+    --bg: #ffffff; --panel: #f3f6fa; --line: #d5dee8; --ink: #182b49; --dim: #5d7086;
+    --blue: #00629b; --gold: #8a6500; --red: #b3261e; --sel: #e3edf7; --desk: #c9d8e6;
+    color-scheme: light;
+}
+body:not(.pv-active) { background: var(--desk); height: 100vh; height: 100dvh; overflow: hidden; padding: clamp(0px, 3vw, 40px); display: grid; }
+body.pv-active .tty { display: none; }
+.tty * { min-width: 0; }
+.tty button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.tty a { color: var(--blue); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.tty a:hover { text-decoration-color: currentColor; }
+.tty :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.tty { color: var(--ink); font: 14px/1.6 'TTY Mono', Menlo, Consolas, monospace; width: 100%; max-width: 1240px; height: 100%; min-height: 0; margin: auto; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 70px rgb(5 12 22 / .45); }
+.tty-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+.tty-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f56; }
+.tty-bar i:nth-child(2) { background: #ffbd2e; } .tty-bar i:nth-child(3) { background: #27c93f; }
+.tty-bar span { flex: 1; text-align: center; }
+.tty-bar button { padding: 3px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.tty-bar button:hover { color: var(--ink); border-color: var(--dim); }
+
+#tty-screen { overflow-y: auto; padding: 20px 24px 28px; position: relative; }
+.tty-block { margin-bottom: 14px; overflow-wrap: anywhere; }
+.tty-echo { margin-bottom: 6px; }
+.tty-error { color: var(--red); }
+.tty-host { color: var(--gold); } .tty-path { color: var(--blue); font-weight: 700; }
+.tty-dim, .tty i { color: var(--dim); font-style: normal; }
+.tty-prose { max-width: 84ch; } .tty-prose p { margin-bottom: 12px; } .tty-prose strong { color: var(--gold); }
+.tty-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+
+.tty-line { display: flex; gap: 9px; }
+.tty-field { position: relative; flex: 1; overflow: hidden; }
+#tty-input, #tty-ghost { font: inherit; width: 100%; padding: 0; border: 0; background: none; white-space: pre; }
+#tty-input { position: relative; color: var(--red); outline: 0; caret-color: transparent; }
+#tty-input.ok { color: var(--ink); }
+#tty-ghost { position: absolute; inset: 0; color: var(--dim); }
+.tty-hide { visibility: hidden; }
+#tty-ghost u { display: inline-block; width: 1ch; height: 1.35em; margin-right: -1ch; vertical-align: text-bottom; background: var(--ink); opacity: .55; }
+.tty-field:focus-within u { animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.tty-table { display: grid; grid-template-columns: max-content 1fr; gap: 3px 28px; }
+.tty-dim button b { color: var(--blue); font-weight: 700; text-decoration: none; }
+.tty-table b { color: var(--blue); } .tty-table button:hover b { text-decoration: underline; }
+.tty-help .tty-table { grid-template-columns: 31ch 1fr; }
+/* ls */
+.tty-names { display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--w))); }
+.tty-names b, .tty-long b, .tty-tree b { color: var(--blue); }
+.tty-names button:hover, .tty-long button:hover, .tty-tree button:hover, .tty-hits button:hover { text-decoration: underline; }
+.tty-long { display: grid; grid-template-columns: repeat(2, max-content) 1fr; gap: 0 2ch; }
+.tty-tree div { white-space: pre; }
+.tty-tag { color: var(--blue); } .tty-tag.gold { color: var(--gold); } .tty-tag.dim { color: var(--dim); }
+
+/* welcome */
+.tty-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 40px; align-items: center; }
+.tty-hero h1 { font-size: inherit; color: var(--gold); }
+.tty dl { display: grid; grid-template-columns: max-content 1fr; gap: 7px 18px; }
+.tty dt { color: var(--gold); }
+.geisel { position: relative; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; font-size: 10px; line-height: 1; }
+.geisel:active { cursor: grabbing; }
+.geisel pre { font: inherit; }
+.geisel pre + pre { position: absolute; inset: 0; }
+.geisel-glass { color: var(--blue); opacity: .75; }
+.geisel-lit { color: var(--gold); }
+.geisel-ground { color: var(--dim); opacity: .6; }
+body.light-mode .geisel-lit { color: #c69214; }
+
+/* one printed item */
+.tty-entry { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 0 2ch; max-width: 110ch; margin-bottom: 12px; }
+.tty-entry.wide { grid-template-columns: 23ch minmax(0, 1fr); }
+.tty-title { font-weight: 700; }
+.tty-dim b { color: var(--ink); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.tty-gold { color: var(--gold); }
+.tty-cat:has(> figure) { display: flex; flex-wrap: wrap; gap: 12px; }
+.tty figure img { display: block; height: 180px; max-width: 100%; object-fit: cover; } .tty figcaption { color: var(--dim); }
+.tty-hits button { display: block; width: 100%; }
+.tty mark { background: var(--gold); color: var(--bg); }
+.tty h3 { font-size: inherit; color: var(--gold); margin: 14px 0 4px; }
+
+@media (max-width: 1080px) {
+    .tty-hero { grid-template-columns: minmax(0, 1fr); }
+    .geisel { justify-self: center; font-size: min(10px, 1.8vw); }
+}
+@media (max-width: 820px) {
+    body:not(.pv-active) { padding: 0; }
+    .tty { border-radius: 0; }
+    .tty-table { gap: 0 16px; } .tty-help .tty-table { grid-template-columns: 18ch 1fr; } .tty-table button, .tty-table span, .tty-links > * { padding-block: 5px; }
+    #tty-screen { padding: 14px 16px 20px; }
+    #tty-input { font-size: 16px; } #tty-ghost { font-size: 16px; }
+    .tty-entry, .tty-entry.wide { grid-template-columns: minmax(0, 1fr); }
+    .tty-names button, .tty-tree button { padding-block: 5px; }
+    .tty-long { grid-template-columns: max-content 1fr; } .tty-long > :first-child, .tty-long > :nth-child(3n + 1) { display: none; }
+    .tty-hits button { padding-block: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { #tty-ghost u { animation: none; } }
