@@ -922,6 +922,16 @@ body.loading .pv-main > :not(.pv-masthead, .pv-load-error) {
     -webkit-hyphens: auto;
 }
 
+/* --- the way into the terminal view, below the bio --- */
+.pv-main .pv-terminal-note {
+    margin: 22px 0 0;
+}
+
+.pv-terminal-note code {
+    font-family: var(--pv-mono);
+    font-size: 0.85em;
+}
+
 /* --- extended bio (collapsed by default) --- */
 .pv-bio-full {
     margin-top: 14px;

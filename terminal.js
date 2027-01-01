@@ -499,6 +499,10 @@ async function init() {
     document.getElementById('view-toggle').addEventListener('click', toggleView);
     document.getElementById('theme-toggle-terminal').addEventListener('click', toggleTheme);
     document.getElementById('view-toggle-terminal').addEventListener('click', toggleView);
+    document.getElementById('pv-terminal-link').addEventListener('click', event => {
+        event.preventDefault();
+        toggleView();
+    });
     
     // Plain view sidebar nav — update current highlight on click
     // (anchor href handles the actual scroll to section)
